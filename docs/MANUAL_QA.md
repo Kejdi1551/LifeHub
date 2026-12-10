@@ -79,6 +79,14 @@ This checklist complements the automated CI workflow. It is intended for a real 
 - [ ] Verify empty states when all modules contain no records.
 - [ ] Verify Polish currency formatting and narrow mobile layout.
 
+## Family local preview
+
+- [ ] Open Family in two browser tabs; add a chore in one tab and verify the other tab updates.
+- [ ] Mark a shared shopping item as purchased and verify the other tab receives the update.
+- [ ] Remove the Family preview storage key in one tab and verify the other tab returns to the preview defaults.
+- [ ] Verify malformed or oversized local preview records are ignored or capped.
+- [ ] Confirm the page clearly labels all data as a local preview and does not imply real account invitations or cross-device sync.
+
 ## Known prototype limitations
 
 - Planner, Finance, Shopping, Habits, and Family preview data are local to one browser profile; they are not backed up to a server or synchronized across devices.
