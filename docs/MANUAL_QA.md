@@ -6,7 +6,7 @@ This checklist complements the automated CI workflow. It is intended for a real 
 
 - [ ] Use a current Chromium, Firefox, or Safari browser.
 - [ ] Open the app with `npm run dev` and confirm the dashboard loads.
-- [ ] Open the Planner from the dashboard.
+- [ ] Open Planner, Finance, Shopping, Family, and Habits from the dashboard.
 - [ ] Use test data only. Planner data is stored in this browser's local storage.
 
 ## Planner basics
@@ -47,11 +47,33 @@ This checklist complements the automated CI workflow. It is intended for a real 
 - [ ] Confirm task titles, categories, filters, and utility buttons do not overlap or create horizontal page scrolling.
 - [ ] Confirm the Planner modal fits within the viewport and remains usable with the on-screen keyboard on a phone.
 
+## Shopping
+
+- [ ] Create items with different quantities, categories, and notes.
+- [ ] Mark an item purchased and mark it as needed again.
+- [ ] Combine text search, category, and status filters.
+- [ ] Export the list to CSV and verify special characters and commas.
+- [ ] Clear purchased items after confirming the action.
+- [ ] Refresh and confirm the list persists; open another tab and confirm Storage-event updates.
+- [ ] Confirm the empty state and mobile layout.
+
+## Habits
+
+- [ ] Create a habit scheduled every day and another scheduled only on selected weekdays.
+- [ ] Complete a check-in, undo it, then complete it again.
+- [ ] Select a previous day in the week strip and update its check-in.
+- [ ] Edit a habit name, schedule, and color; confirm its history is preserved.
+- [ ] Delete a habit after confirming; verify it is removed from the list and statistics.
+- [ ] Confirm current streak pauses for the current day until the day ends, skips unscheduled days, and resets after a missed scheduled day.
+- [ ] Confirm best streak includes older history, not only the last year.
+- [ ] Open Habits in another tab and verify check-ins synchronize.
+- [ ] Test an empty state and a narrow mobile viewport.
+
 ## Known prototype limitations
 
-- Planner data is local to one browser profile; it is not backed up to a server and does not sync across devices.
+- Planner, Finance, Shopping, Habits, and Family preview data are local to one browser profile; they are not backed up to a server or synchronized across devices.
 - Cross-tab updates rely on the browser Storage event and should be tested in the same browser profile.
-- Finance, Shopping, and Habits dashboard cards still contain illustrative sample data.
+- The Finance dashboard summary still contains illustrative sample values. Shopping and Habits summaries read browser-local data; Family remains a local preview.
 - Automated CI currently runs unit tests, a production dependency audit, TypeScript validation, and a production build. It does not replace this manual browser/device checklist.
 
 
