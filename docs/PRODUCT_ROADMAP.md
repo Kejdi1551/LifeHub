@@ -77,6 +77,7 @@ The product should remain valuable without an AI subscription or third-party int
 - [x] Provider-neutral backend API contract and atomic transaction/outbox design
 - [x] Domain validation rejects out-of-order state timestamps and inconsistent friendship block metadata
 - [x] Shared-event domain visibility guard for organizers and accepted participants (server query/RLS still required)
+- [x] Explicit organizer handoff to an accepted participant before organizer departure
 - [ ] Database-backed integration tests for concurrency, membership revocation, and outbox retries
 
 **Exit gate:** Two independent accounts can collaborate across devices; private data is inaccessible to non-members; access revocation, export, deletion, and abuse controls are verified. No payment processing is implied.
