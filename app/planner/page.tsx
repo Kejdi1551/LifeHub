@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CalendarDays, Check, Circle, Clock3, Download, Filter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
-import { formatDate, isDueWithinDays, isOverdue, matchesDueDateFilter, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
+import { formatDate, isOverdue, matchesDueDateFilter, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 
 type Priority = "Low" | "Medium" | "High";
 type Task = { id: string; title: string; dueDate: string; priority: Priority; category: string; done: boolean; createdAt: number };
