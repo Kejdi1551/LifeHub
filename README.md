@@ -29,7 +29,8 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Planner task creation, editing, completion, reopening, and deletion.
 - Due dates, priorities, and categories for planner tasks.
 - Planner search and status, category, and due-date filters (today, next 7 days, and overdue), with overdue task indicators.
-- Planner data validation and browser-local persistence shared with the dashboard overview.\n- Dashboard daily priorities and completion progress are derived from the same Planner task records; no separate demo task list is maintained.
+- Planner data validation and browser-local persistence shared with the dashboard overview.
+- Dashboard daily priorities and completion progress are derived from the same Planner task records; no separate demo task list is maintained.
 - Versioned JSON backup export and validated import with replacement confirmation.
 - Loading, error, and not-found route states.
 - Web app manifest and install-oriented metadata.
