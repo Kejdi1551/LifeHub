@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 import { sanitizeShoppingItems, SHOPPING_STORAGE_KEY } from "@/lib/shopping-utils.mjs";
+import { HABITS_STORAGE_KEY, sanitizeHabits, summarizeHabits } from "@/lib/habits-utils.mjs";
 import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check,
   CheckCircle2, ChevronDown, CircleHelp, Command, LayoutDashboard,
@@ -12,6 +13,7 @@ import {
 
 type Task = { id: string; title: string; dueDate: string; priority: "Low" | "Medium" | "High"; category: string; done: boolean; createdAt: number };
 type ShoppingItem = { id: string; name: string; quantity: number; category: string; note: string; addedAt: string | null; purchased: boolean };
+type Habit = { id: string; name: string; color: string; days: number[]; checkIns: string[]; createdAt: string };
 
 const PLANNER_STORAGE_KEY = "lifehub.planner.v1";
 function localDate() {
@@ -32,6 +34,7 @@ export default function Home() {
   const [active, setActive] = useState("Overview");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([]);
+  const [habits, setHabits] = useState<Habit[]>([]);
   const [mobileNav, setMobileNav] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const [tasksReady, setTasksReady] = useState(false);
@@ -146,6 +149,7 @@ export default function Home() {
   const todayTasks = useMemo(() => tasks.filter((task) => task.dueDate === today), [tasks, today]);
   const completed = todayTasks.filter((task) => task.done).length;
   const progress = useMemo(() => Math.round((completed / Math.max(todayTasks.length, 1)) * 100), [completed, todayTasks.length]);
+  const habitSummary = useMemo(() => summarizeHabits(habits, today), [habits, today]);
 
   return (
     <main className="app-shell">
@@ -159,7 +163,7 @@ export default function Home() {
         <div className="nav-label">MENU</div>
         <nav className="nav-list">
           {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} type="button" disabled={label !== "Overview" && label !== "Planner" && label !== "Finance" && label !== "Shopping" && label !== "Family"} title={label !== "Overview" && label !== "Planner" && label !== "Finance" && label !== "Shopping" && label !== "Family" ? `${label} is coming in a future release` : undefined} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setMobileNav(false); if (label === "Planner") { window.location.assign("/planner"); return; } if (label === "Finance") { window.location.assign("/finance"); return; } if (label === "Family") { window.location.assign("/family"); return; } if (label === "Shopping") { window.location.assign("/shopping"); return; } setActive(label); }}>
+            <button key={label} type="button" disabled={label !== "Overview" && label !== "Planner" && label !== "Finance" && label !== "Shopping" && label !== "Family" && label !== "Habits"} title={label !== "Overview" && label !== "Planner" && label !== "Finance" && label !== "Shopping" && label !== "Family" && label !== "Habits" ? `${label} is coming in a future release` : undefined} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setMobileNav(false); if (label === "Planner") { window.location.assign("/planner"); return; } if (label === "Finance") { window.location.assign("/finance"); return; } if (label === "Family") { window.location.assign("/family"); return; } if (label === "Shopping") { window.location.assign("/shopping"); return; } if (label === "Habits") { window.location.assign("/habits"); return; } setActive(label); }}>
               <Icon size={18} /><span>{label}</span>{label === "Planner" && <span className="nav-count">{tasks.filter((task) => !task.done).length}</span>}
             </button>
           ))}
@@ -194,7 +198,7 @@ export default function Home() {
 
           <div className="lower-grid">
             <section className="panel tasks-panel"><div className="panel-heading"><div><h3>Today’s priorities</h3><p>{completed} of {todayTasks.length} completed</p></div><button className="add-button" onClick={() => window.location.assign("/planner")}><Plus size={16} /> Add task</button></div><div className="task-progress"><span style={{ width: `${progress}%` }} /></div><div className="task-list">{todayTasks.length ? todayTasks.map((task) => <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}><span className="task-check" aria-hidden="true">{task.done && <Check size={13} />}</span><span className="task-title">{task.title}</span><span className="task-tag">{task.category}</span><span className="task-time"><Clock3 size={13} />{formatDate(task.dueDate)}</span></div>) : <p className="state-description">No tasks scheduled for today. Add one in your Planner.</p>}</div><button className="view-all" onClick={() => window.location.assign("/planner")}>Open planner <ArrowUpRight size={14} /></button></section>
-            <section className="panel focus-panel"><div className="panel-heading"><div><h3>Your focus <small className="sample-label">SAMPLE</small></h3><p>Small steps add up.</p></div><button className="subtle-icon" type="button" disabled aria-label="More focus options (coming soon)"><MoreHorizontal size={19} /></button></div><div className="focus-content"><div className="focus-ring"><div><Target size={22} /><b>2<span>/3</span></b><small>habits today</small></div></div><div className="focus-text"><b>You’re building consistency.</b><p>You’ve checked in on 2 of your 3 daily habits. One more to go.</p><button type="button" disabled title="Habits module is coming soon">View habits <ArrowUpRight size={14} /></button></div></div><div className="focus-footer"><span><span className="streak-dot" /> 4-day streak</span><span>Personal growth</span></div></section>
+            <section className="panel focus-panel"><div className="panel-heading"><div><h3>Your focus <small className="sample-label">SAMPLE</small></h3><p>Small steps add up.</p></div><button className="subtle-icon" type="button" disabled aria-label="More focus options (coming soon)"><MoreHorizontal size={19} /></button></div><div className="focus-content"><div className="focus-ring"><div><Target size={22} /><b>{habitSummary.completedToday}<span>/{habitSummary.dueToday}</span></b><small>habits today</small></div></div><div className="focus-text"><b>{habitSummary.dueToday ? "You’re building consistency." : "Make space for a small win."}</b><p>{habitSummary.dueToday ? `${habitSummary.completedToday} of ${habitSummary.dueToday} scheduled habits checked in today.` : "Add a simple routine and start tracking your progress."}</p><button type="button" onClick={() => window.location.assign("/habits")}>View habits <ArrowUpRight size={14} /></button></div></div><div className="focus-footer"><span><span className="streak-dot" /> {habitSummary.checkInsLast7} check-ins this week</span><span>Personal growth</span></div></section>
           </div>
           <footer className="footer"><span>© 2026 LifeHub</span><span>Made for a more intentional everyday.</span><span className="footer-status"><i /> Prototype preview · Sample data</span></footer>
         </div>
