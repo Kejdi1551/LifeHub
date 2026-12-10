@@ -193,10 +193,6 @@ export default function Home() {
   const financeMonth = today.slice(0, 7);
   const financeSummary = useMemo(() => summarizeFinance(financeRecords, financeMonth), [financeRecords, financeMonth]);
   const budgetPercent = monthlyBudget > 0 ? Math.min(100, Math.round(financeSummary.expenseMinor / monthlyBudget * 100)) : 0;
-  const habitBars = useMemo(() => Array.from({ length: 7 }, (_, index) => {
-    const date = shiftHabitDate(today, index - 6);
-    return date ? habits.filter(habit => habit.checkIns.includes(date)).length : 0;
-  }), [habits, today]);
   const taskBars = useMemo(() => Array.from({ length: 7 }, (_, index) => {
     const date = shiftHabitDate(today, index - 6);
     return date ? tasks.filter(task => task.done && task.dueDate === date).length : 0;
