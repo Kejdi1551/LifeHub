@@ -66,7 +66,8 @@ CREATE TABLE event_members (
   PRIMARY KEY (event_id, user_id),
   CONSTRAINT event_member_joined_state CHECK (
     (status = 'accepted' AND joined_at IS NOT NULL AND left_at IS NULL)
-    OR (status <> 'accepted' AND left_at IS NULL)
+    OR (status IN ('left','removed') AND left_at IS NOT NULL)
+    OR (status IN ('invited','declined') AND joined_at IS NULL AND left_at IS NULL)
   )
 );
 CREATE INDEX event_members_by_user_status ON event_members(user_id, status, event_id);
@@ -135,6 +136,13 @@ CREATE TABLE payment_requests (
   ),
   CONSTRAINT payment_request_refund_timestamp CHECK (
     (status = 'refunded') = (refunded_at IS NOT NULL)
+  ),
+  CONSTRAINT payment_request_provider_state CHECK (
+    status NOT IN ('processing','paid','failed','refunded')
+    OR (provider IS NOT NULL AND provider_payment_id IS NOT NULL)
+  ),
+  CONSTRAINT payment_request_refund_order CHECK (
+    refunded_at IS NULL OR refunded_at >= paid_at
   )
 );
 CREATE INDEX payment_requests_by_payer_status ON payment_requests(payer_id, status, created_at DESC);
