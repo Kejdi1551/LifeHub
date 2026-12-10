@@ -18,7 +18,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 | Planner | Tasks, calendar, and reminders | Local task prototype |
 | Finance | Manual income and expense tracking, budgets, category summaries | Local-first MVP; no bank integrations |
 | Shopping | Personal list with quantities, categories, filters, and CSV export | Local-first MVP; no sync |
-| Habits | Routines and progress tracking | Planned; sample UI only |
+| Habits | Custom weekly routines, check-ins, history, and streaks | Local-first MVP; no sync |
 | Family | Household chores and shared shopping preview | Local preview; no accounts or sync |
 | Friends & Shared Events | Friend connections, collaborative calendar events, and shared expense tracking | Planned; specification available |
 | Vault | Organization of important documents | Planned |
@@ -43,7 +43,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Web app manifest and install-oriented metadata.
 - GitHub Actions checks for unit tests, production dependency audit, TypeScript validation, and production builds.
 
-The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, friend connections, shared events, live financial integrations, secure document storage, or an AI backend. Finance and habit summary cards remain illustrative sample data. Personal Shopping, Habits, and Family data are stored locally in the current browser; Family is not yet a real multi-account collaboration feature. Planner backups are manual JSON files; there is no automatic cloud backup.
+The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, friend connections, shared events, live financial integrations, secure document storage, or an AI backend. The Finance dashboard summary remains illustrative sample data; Shopping and Habits summaries use browser-local records. Personal Shopping, Habits, and Family data are stored locally in the current browser; Family is not yet a real multi-account collaboration feature. Planner backups are manual JSON files; there is no automatic cloud backup.
 
 ## Technology
 
