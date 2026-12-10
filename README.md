@@ -138,3 +138,6 @@ The active development branch includes an initial Planner route with task creati
 ## Family collaboration
 
 - [LifeHub Family specification](./docs/FAMILY_MODE_SPEC.md) — private household spaces for up to four accounts, assigned chores, and shared shopping.
+
+
+The Overview dashboard now reads browser-local summaries from Planner, Finance, Shopping, and Habits and combines recent activity. It remains device-local and does not provide account-based synchronization.
