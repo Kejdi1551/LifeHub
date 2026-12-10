@@ -48,7 +48,7 @@ export default function FamilyPage() {
   }, []);
   useEffect(() => {
     if (!ready) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ chores, items })); } catch { /* Session-only fallback. */ }
+    try { const serialized = JSON.stringify({ chores, items }); if (localStorage.getItem(KEY) !== serialized) localStorage.setItem(KEY, serialized); } catch { /* Session-only fallback. */ }
   }, [chores, items, ready]);
   useEffect(() => {
     const syncPreview = (event: StorageEvent) => {
