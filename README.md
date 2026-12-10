@@ -28,6 +28,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Sidebar navigation between product areas.
 - Planner task creation, editing, completion, reopening, and deletion.
 - Due dates, priorities, and categories for planner tasks.
+- Planner month, week, and day calendar views with date navigation and quick task creation for a selected day.
 - Planner search and status, category, and due-date filters (today, next 7 days, and overdue), with overdue task indicators.
 - Planner data validation and browser-local persistence shared with the dashboard overview.
 - Dashboard daily priorities and completion progress are derived from the same Planner task records; no separate demo task list is maintained.
