@@ -52,7 +52,7 @@ export default function FamilyPage() {
   }, [chores, items, ready]);
   useEffect(() => {
     const syncPreview = (event: StorageEvent) => {
-      if (event.key !== KEY) return;
+      if (event.key !== KEY && event.key !== null) return;
       if (!event.newValue) {
         setChores(initialChores);
         setItems(initialItems);
