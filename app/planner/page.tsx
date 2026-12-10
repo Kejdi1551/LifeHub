@@ -184,7 +184,11 @@ export default function PlannerPage() {
     }
   }
   function toggleTask(id: string) { setTasks((current) => current.map((task) => task.id === id ? { ...task, done: !task.done } : task)); }
-  function deleteTask(id: string) { setTasks((current) => current.filter((task) => task.id !== id)); }
+  function deleteTask(id: string) {
+    const task = tasks.find((item) => item.id === id);
+    if (!task || !window.confirm(`Delete "${task.title}"? This action cannot be undone.`)) return;
+    setTasks((current) => current.filter((item) => item.id !== id));
+  }
 
   return <main className="planner-page">
     <header className="planner-topbar"><Link href="/" className="planner-back"><ArrowLeft size={16}/> Dashboard</Link><span className="planner-brand">life<span>hub</span><i>.</i></span><span className="planner-local">Saved on this device</span></header>
