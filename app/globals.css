@@ -285,3 +285,5 @@
 .habits-day-picker button.chosen{background:#233b2a;border-color:#659c71;color:#c3edcd}
 .habit-color-choice{width:23px;height:23px;border:2px solid transparent;border-radius:50%}.habit-color-choice.green{background:#83d49b}.habit-color-choice.blue{background:#8bb8e8}.habit-color-choice.orange{background:#e5b27d}.habit-color-choice.purple{background:#b89add}.habit-color-choice.chosen{outline:2px solid #dce5de;outline-offset:3px}
 @media(max-width:680px){.habits-content{width:calc(100% - 30px);padding:30px 0}.habits-summary{gap:7px}.habits-summary article{padding:12px 10px}.habits-summary article>strong{font-size:22px}.habits-summary article>span{font-size:8px}.habits-panel,.habits-history{padding:13px}.habits-week{gap:4px}.habits-week button{padding:9px 2px 7px}.habit-streak{gap:3px}.habit-streak small{display:none}.habits-history-grid article{grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,.7fr));gap:6px;padding:10px}.habits-history-grid article section small{font-size:7px}.habits-selected-date h3{font-size:11px}}
+
+.habit-edit{border:0;background:transparent;color:#829087;padding:6px}.habit-edit:hover{color:#b9e5c4}
