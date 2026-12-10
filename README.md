@@ -69,7 +69,7 @@ Pull requests targeting `main` run the same checks through GitHub Actions.
 
 The current task prototype stores data only in the browser's local storage. Do not use it for passwords, financial credentials, identity documents, or other sensitive information. There is no account system or cloud synchronization yet.
 
-Read [SECURITY.md](./SECURITY.md) for vulnerability reporting and [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines.
+Read [SECURITY.md](./SECURITY.md) for vulnerability reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the proposed technical direction, and [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md) for planned release phases.
 
 ## Roadmap
 
