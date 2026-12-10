@@ -89,7 +89,7 @@ The product should remain valuable without an AI subscription or third-party int
 
 - [x] Define family roles, invitation lifecycle, four-member capacity, chores, and assigned shopping items
 - [x] Add provider-neutral domain helpers and unit tests for family access, task completion, shopping assignments, invite expiry, member removal, and archive\n- [x] Add provider-neutral PostgreSQL table proposal for family spaces, memberships, invitations, tasks, and shopping lists
-- [ ] Family dashboard and local prototype UI
+- [x] Family dashboard local prototype UI with interactive chores and shopping lists
 - [ ] Integrate family spaces with authenticated accounts and persistent membership
 - [ ] Transaction-safe seat limits, role changes, ownership transfer, and member removal
 - [ ] Shared task/list notifications, audit history, and cross-device synchronization
