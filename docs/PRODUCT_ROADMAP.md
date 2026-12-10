@@ -89,8 +89,8 @@ The product should remain valuable without an AI subscription or third-party int
 
 - [ ] Shopping lists, item quantities, categories, and reusable templates
 - [ ] Habit definitions, check-ins, history, and timezone-aware streaks
-- [ ] Manual income and expense tracking
-- [ ] Budgets, categories, savings goals, and transparent summaries
+- [x] Manual income and expense tracking (local-first Finance MVP: transactions, monthly budget, category breakdown, CSV export)
+- [ ] Savings goals and extended financial summaries
 - [ ] Cross-module overview with real user data
 
 **Exit gate:** Each module has clear data ownership, useful empty states, validation, and automated tests.
