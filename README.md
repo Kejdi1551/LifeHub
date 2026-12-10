@@ -2,38 +2,52 @@
 
 **Your life, thoughtfully organized.**
 
-LifeHub is an open-source concept for a personal life management platform across web and mobile. It aims to bring everyday planning, personal finance, shopping lists, habit tracking, and AI-assisted organization into one calm, privacy-conscious experience.
+LifeHub is an open-source concept for a personal life management platform across web and mobile. The goal is to bring everyday planning, personal finance, shopping lists, habit tracking, and AI-assisted organization into one calm, coherent workspace.
 
-> **Project status:** Early prototype. This repository contains the first responsive web dashboard preview. Features and sample figures shown in the UI are illustrative and are not connected to real financial accounts or external services.
+> **Project status: early prototype.** The current release is a responsive dashboard preview. Some dashboard cards contain illustrative sample data. They are not connected to real financial accounts or external services.
 
-## Vision
+## Product vision
 
-People often spread their everyday responsibilities across many disconnected apps. LifeHub explores a unified workspace where users can see what matters, plan their time, and build helpful routines.
+Everyday responsibilities are scattered across disconnected tools. LifeHub explores a unified space where people can understand their day, organize priorities, and build routines without unnecessary complexity.
 
-## Planned modules
+### Product areas
 
-- **Overview** — a clear daily snapshot.
-- **Planner** — tasks, calendar, and reminders.
-- **Finance** — budgets, income, expenses, and savings goals.
-- **Shopping** — reusable shopping lists and purchase planning.
-- **Habits** — routines and progress tracking.
-- **Vault** — secure organization of important documents.
-- **Life AI** — an optional assistant that can help users work with their own LifeHub data, with explicit confirmation for sensitive actions.
+| Area | Purpose | Status |
+| --- | --- | --- |
+| Overview | Daily snapshot and priorities | Prototype |
+| Planner | Tasks, calendar, and reminders | Local task prototype |
+| Finance | Budgets, expenses, and savings goals | Planned; sample UI only |
+| Shopping | Reusable lists and purchase planning | Planned; sample UI only |
+| Habits | Routines and progress tracking | Planned; sample UI only |
+| Vault | Organization of important documents | Planned |
+| Life AI | Optional assistant across LifeHub data | Planned; no AI service connected |
 
-## Current prototype
+## Current functionality
 
-The first dashboard includes responsive navigation, sample overview cards, an interactive task checklist, and a local add-task interaction. It does not yet include authentication, cloud synchronization, real financial integrations, document storage, or an AI backend.
+- Responsive premium dark-mode dashboard for desktop and mobile.
+- Sidebar navigation between product areas.
+- Create tasks and mark them complete.
+- Planner tasks persist in the current browser using local storage.
+- Loading, error, and not-found route states.
+- Web app manifest and install-oriented metadata.
+- GitHub Actions workflow for TypeScript validation and production builds.
 
-## Tech stack
+The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, live financial integrations, secure document storage, or an AI backend.
 
-- Next.js 14
+## Technology
+
+- Next.js 14 App Router
 - React 18
-- TypeScript
+- TypeScript (strict mode)
 - Lucide icons
+- GitHub Actions
 
-## Getting started
+## Requirements
 
-Requirements: Node.js 20 or later and npm.
+- Node.js 20 or later
+- npm
+
+## Run locally
 
 ```bash
 npm install
@@ -42,28 +56,59 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Quality checks
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Pull requests targeting `main` run the same checks through GitHub Actions.
+
+## Privacy and security
+
+The current task prototype stores data only in the browser's local storage. Do not use it for passwords, financial credentials, identity documents, or other sensitive information. There is no account system or cloud synchronization yet.
+
+Read [SECURITY.md](./SECURITY.md) for vulnerability reporting and [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines.
+
 ## Roadmap
 
-- [x] Establish project repository and product direction
-- [x] Build first responsive dashboard prototype
-- [ ] Add persistent task and planner data
-- [ ] Add authentication and user-owned data
-- [ ] Build finance and shopping workflows
-- [ ] Add habits and document organization
-- [ ] Design a secure, provider-independent AI integration
-- [ ] Add automated tests, accessibility checks, and deployment workflows
+### Foundation
+- [x] Establish repository, product direction, and MIT license
+- [x] Build responsive dashboard prototype
+- [x] Add local task creation, completion, and persistence
+- [x] Add loading, error, and not-found states
+- [x] Add CI checks and contributor/security documentation
 
-## Principles
+### Core product
+- [ ] Design a coherent domain model and database schema
+- [ ] Add authentication, account recovery, and user-owned data
+- [ ] Build a complete planner with dates, priorities, and reminders
+- [ ] Build shopping lists with categories and recurring items
+- [ ] Build finance tracking with explicit manual entry first
+- [ ] Build habit routines and progress history
+- [ ] Add export, backup, and account deletion workflows
 
-1. Privacy and data ownership by design.
-2. Useful free core functionality.
-3. Accessible, responsive, and understandable UX.
-4. Modular architecture and community-friendly development.
-5. Honest product status: no invented users, metrics, or integrations.
+### Platform and intelligence
+- [ ] Add secure multi-device synchronization
+- [ ] Evaluate a cross-platform mobile strategy
+- [ ] Design privacy controls and permissions for AI features
+- [ ] Add AI assistance only after core data flows and safeguards are established
+- [ ] Add automated component and end-to-end tests
+- [ ] Conduct accessibility, performance, and security reviews
+
+## Product principles
+
+1. **Privacy by design** — collect as little as possible and make data use understandable.
+2. **User control** — users should be able to export and delete their information.
+3. **Honest functionality** — clearly distinguish working features, previews, and planned integrations.
+4. **Accessible by default** — keyboard support, readable contrast, and responsive layouts.
+5. **Modular architecture** — each life area should work independently and connect through clear interfaces.
+6. **Useful without AI** — core planning should remain dependable even when AI is unavailable.
 
 ## Contributing
 
-Issues and thoughtful pull requests are welcome. Please avoid submitting secrets, API keys, or personal data.
+Issues and focused pull requests are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before submitting changes.
 
 ## License
 
