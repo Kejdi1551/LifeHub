@@ -1,0 +1,55 @@
+# LifeHub — Manual QA checklist
+
+This checklist complements the automated CI workflow. It is intended for a real browser session on desktop and mobile-sized screens.
+
+## Before testing
+
+- [ ] Use a current Chromium, Firefox, or Safari browser.
+- [ ] Open the app with `npm run dev` and confirm the dashboard loads.
+- [ ] Open the Planner from the dashboard.
+- [ ] Use test data only. Planner data is stored in this browser's local storage.
+
+## Planner basics
+
+- [ ] Create a task with a title, due date, priority, and category.
+- [ ] Confirm the task appears in the list and the summary counts update.
+- [ ] Edit the title, date, priority, and category; confirm the changes persist after refresh.
+- [ ] Complete a task, reopen it, then delete it.
+- [ ] Search by part of a title and by category.
+- [ ] Combine status, category, search, and due-date filters; confirm they narrow the same list.
+- [ ] Check Today, Next 7 days, and Overdue with dates on the boundary as well as outside it.
+- [ ] Confirm completed overdue tasks are not counted in the Overdue filter.
+
+## Persistence and backup
+
+- [ ] Refresh the Planner and confirm tasks remain.
+- [ ] Open the dashboard in another tab; add or edit a task in Planner and confirm the dashboard count/list updates.
+- [ ] Open Planner in a second tab; change a task in the first tab and confirm the second tab updates.
+- [ ] Export a backup and confirm a JSON file is downloaded.
+- [ ] Import that backup and confirm the confirmation dialog explains that the current list will be replaced.
+- [ ] Cancel an import and confirm the current list remains unchanged.
+- [ ] Import a malformed JSON file and confirm an error is shown without replacing current tasks.
+- [ ] Test an oversized file and confirm it is rejected.
+
+## Keyboard and accessibility
+
+- [ ] Navigate the Planner without a mouse.
+- [ ] Open the task dialog; confirm focus moves into it.
+- [ ] Use Tab and Shift+Tab; confirm focus stays inside the dialog.
+- [ ] Press Escape; confirm the dialog closes and focus returns to the opener.
+- [ ] Use screen-reader announcements when adding, completing, or removing tasks.
+- [ ] At a mobile viewport, open the dashboard navigation, use Tab/Shift+Tab, and press Escape to close it.
+- [ ] Confirm focus returns to the mobile menu button after closing the navigation.
+
+## Responsive layout
+
+- [ ] Check dashboard and Planner at approximately 390 px, 768 px, and 1440 px viewport widths.
+- [ ] Confirm task titles, categories, filters, and utility buttons do not overlap or create horizontal page scrolling.
+- [ ] Confirm the Planner modal fits within the viewport and remains usable with the on-screen keyboard on a phone.
+
+## Known prototype limitations
+
+- Planner data is local to one browser profile; it is not backed up to a server and does not sync across devices.
+- Cross-tab updates rely on the browser Storage event and should be tested in the same browser profile.
+- Finance, Shopping, and Habits dashboard cards still contain illustrative sample data.
+- Automated CI currently runs unit tests, a production dependency audit, TypeScript validation, and a production build. It does not replace this manual browser/device checklist.
