@@ -68,3 +68,8 @@
 .planner-date-filters button.selected{background:#233329;border-color:#344238;color:#b5ebc4}
 .planner-date-filters button span{font-size:9px;color:#7f9185}
 @media(max-width:600px){.planner-date-filters{padding:10px 12px;gap:3px}.planner-date-filters button{padding:7px 8px}}
+
+
+/* Clearly communicate prototype controls that are not available yet. */
+.app-shell button:disabled{cursor:not-allowed;opacity:.48}
+.app-shell button:disabled:hover{filter:none;transform:none}
