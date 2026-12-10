@@ -105,7 +105,8 @@ The product should remain valuable without an AI subscription or third-party int
 - [x] Personal Shopping local-first MVP: item quantities, categories, search/status filters, purchase tracking, CSV export, and validated browser storage
 - [ ] Reusable shopping templates and multiple named lists
 - [ ] Connect personal Shopping and Family shopping through explicit list ownership and family membership
-- [ ] Habit definitions, check-ins, history, and timezone-aware streaks
+- [x] Habit definitions, weekly schedules, editable check-ins, history, current/best streaks, and weekly consistency stats (local-first; date handling uses local calendar dates)
+- [ ] Cross-device habit synchronization and timezone-travel policy
 - [x] Manual income and expense tracking (local-first Finance MVP: transactions, monthly budget, category breakdown, CSV export)
 - [ ] Savings goals and extended financial summaries
 - [ ] Cross-module overview with real user data
