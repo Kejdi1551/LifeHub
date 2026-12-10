@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CalendarDays, Check, Circle, Clock3, Download, Filter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
-import { formatDate, isOverdue, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
+import { formatDate, isDueWithinDays, isOverdue, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 
 type Priority = "Low" | "Medium" | "High";
 type Task = { id: string; title: string; dueDate: string; priority: Priority; category: string; done: boolean; createdAt: number };
-type FilterKey = "All" | "Open" | "Completed";
+type FilterKey = "All" | "Open" | "Completed";\ntype DateFilterKey = "Any date" | "Today" | "Next 7 days" | "Overdue";
 
 const STORAGE_KEY = "lifehub.planner.v1";
 function localDate() {
@@ -19,7 +19,7 @@ export default function PlannerPage() {
   const [ready, setReady] = useState(false);
   const [filter, setFilter] = useState<FilterKey>("All");
   const [query, setQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("All");\n  const [dateFilter, setDateFilter] = useState<DateFilterKey>("Any date");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -134,6 +134,9 @@ export default function PlannerPage() {
       <div className="planner-metrics"><span><b>{openTasks}</b> open</span><span className={overdue ? "has-overdue" : ""}><b>{overdue}</b> overdue</span><span><b>{completed}</b> completed</span></div>
       <section className="planner-list-panel">
         <div className="planner-toolbar"><div className="planner-filters">{(["All", "Open", "Completed"] as FilterKey[]).map((item) => <button key={item} className={filter === item ? "selected" : ""} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}<span>{item === "All" ? tasks.length : item === "Open" ? openTasks : completed}</span></button>)}</div><div className="planner-list-tools"><label className="planner-category-filter"><Filter size={14}/><select aria-label="Filter by category" value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}><option value="All">All categories</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label className="planner-search"><Search size={15}/><input aria-label="Find a task" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a task..."/></label></div></div>
+        <nav className="planner-date-filters" aria-label="Filter tasks by due date">
+          {(["Any date", "Today", "Next 7 days", "Overdue"] as DateFilterKey[]).map((item) => <button key={item} type="button" className={dateFilter === item ? "selected" : ""} aria-pressed={dateFilter === item} onClick={() => setDateFilter(item)}>{item}<span>{dateFilterCounts[item]}</span></button>)}
+        </nav>
         <div className="planner-task-list">{visibleTasks.length ? visibleTasks.map((task) => {
           const taskIsOverdue = !task.done && isOverdue(task.dueDate, localDate());
           return <article className={`planner-task ${task.done ? "is-done" : ""}`} key={task.id}>
