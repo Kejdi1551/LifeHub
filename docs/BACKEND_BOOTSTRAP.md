@@ -1,47 +1,52 @@
 # Backend bootstrap — authentication, database, and sync
 
-**Status:** Preparation complete; no provider connection is active.
+**Status:** Supabase SSR clients and the first authentication flow are implemented on the development branch. Live account creation, email delivery, and recovery still require a local end-to-end test against the project.
 
-## What exists today
+## Implemented
 
-- The application remains local-first. Existing modules continue to use browser storage.
-- The provider evaluation is recorded in [ADR-001](./ADR-001-AUTH-DATABASE.md); Supabase is the first proof-of-concept candidate, not an authorized or connected service.
-- `lib/supabase-public-config.mjs` validates the two browser-safe Supabase settings and fails closed on partial or unsafe configuration.
-- `.env.example` contains empty placeholders. `.env*` files are ignored by Git except this template.
-- Unit tests cover missing settings, partial settings, URL validation, localhost development, and rejection of service-role-like keys.
+- Separate browser and server Supabase clients using the public Project URL and publishable key.
+- Next.js 16 request proxy refreshes/verifies cookie-backed sessions and protects application routes when Supabase is configured.
+- Sign-up with optional display name and email confirmation callback.
+- Password sign-in and sign-out.
+- Password reset email request, callback exchange, and password update.
+- Friendly generic authentication errors; raw provider errors are not exposed to the UI.
+- Local-first preview remains available when the public Supabase settings are absent.
 
-## Safe local setup
+## Local configuration
 
-1. Copy `.env.example` to `.env.local`.
-2. Leave both values empty until a Supabase project is intentionally created.
-3. When authorized, add only the Project URL and the publishable key from the project's API settings.
-4. Never paste or commit a service-role key, database password, JWT signing secret, or SMTP credential.
-5. Restart the Next.js dev server after changing environment variables.
+1. Keep `.env.local` in the project root and ensure it contains only:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+2. Never paste or commit a service-role key, database password, JWT signing secret, or SMTP credential.
+3. Restart the Next.js dev server after changing environment variables.
+4. In Supabase Authentication URL Configuration, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the allowed redirect URLs. Add the exact production callback URL only when a production domain exists.
+5. Email confirmation must be enabled for the intended production policy. For local testing, use the confirmation email delivered by the Supabase project; delivery limits and SMTP configuration depend on the project settings.
 
-The current application does not yet consume these values to create sessions or database connections. This is intentional: adding a connection before the project, auth flow, RLS policy set, and migration process are ready would create a false sense of security.
+## Important boundaries
 
-## Implementation sequence after provider authorization
+- Authentication is not yet a complete production identity platform. It needs end-to-end testing with the actual Supabase project, email delivery checks, rate-limit review, and account lifecycle QA.
+- User profile persistence is not yet implemented.
+- Existing Planner, Finance, Shopping, Habits, and Family data remain browser-local. There is no cloud sync or database-backed ownership yet.
+- The PostgreSQL schema proposal is not an applied migration. No production tables or RLS policies have been deployed.
+- Do not silently upload local browser data on first login.
 
-### Phase 1 — Identity and sessions
-- Add pinned `@supabase/supabase-js` and `@supabase/ssr` versions.
-- Create separate browser and server clients; never share a privileged server client with the browser.
-- Use cookie-backed SSR sessions and the supported Next.js 16 request interception convention.
-- Implement sign-up, sign-in, email verification, sign-out, recovery, and session refresh.
-- Add protected route behavior and server-side `getCurrentUser`; UI visibility alone is not authorization.
+## Next implementation phases
+
+### Phase 1 — Identity hardening
+- Verify sign-up, confirmation, sign-in, session refresh, sign-out, reset, and expired-link behavior against the real project.
+- Add profile creation and account settings.
+- Add abuse controls, rate-limit review, and safe account deletion/export workflows.
 
 ### Phase 2 — Database and isolation
 - Convert reviewed PostgreSQL proposals into ordered, reversible migrations.
-- Map authenticated provider user IDs to application profiles with explicit foreign keys.
 - Enable RLS on every user-owned/shared table before exposing data through client APIs.
-- Write policies for private ownership and accepted family/event membership.
+- Write and test policies for private ownership and accepted family/event membership.
 - Test with at least two independent accounts: cross-user reads/writes must fail, removed members must lose access, and pending invitations must not grant resource access.
 - Keep service-role credentials server-only and avoid them for ordinary user requests.
 
 ### Phase 3 — Data migration and synchronization
 - Define a versioned export/import format for existing local Planner, Finance, Shopping, and Habits records.
 - Build an explicit, previewable local-to-cloud migration with duplicate detection and rollback/retry behavior.
-- Do not silently upload local data on first login.
-- Use server/database change notifications only as a refresh signal; re-fetch authorized records from the source of truth.
 - Add conflict handling, offline state, retry/backoff, and multi-device integration tests.
 
 ### Phase 4 — Release gates
@@ -49,7 +54,3 @@ The current application does not yet consume these values to create sessions or 
 - Review privacy terms, data region, pricing, quotas, and production availability.
 - Run dependency/security audits, RLS tests, browser/mobile QA, and an independent security review.
 - Keep payment functionality disabled until separately approved and reviewed.
-
-## Required owner input
-
-Before creating or connecting a real external project, the project owner must confirm the provider and create/authorize the development project. Share only the public Project URL and publishable key when ready. Do not share service-role credentials in chat.
