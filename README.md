@@ -4,7 +4,7 @@
 
 LifeHub is an open-source concept for a personal life management platform across web and mobile. The goal is to bring everyday planning, personal finance, shopping lists, habit tracking, and AI-assisted organization into one calm, coherent workspace.
 
-> **Project status: early prototype.** The current release is a responsive dashboard preview. Some dashboard cards contain illustrative sample data. They are not connected to real financial accounts or external services.
+> **Project status: early prototype.** The current release is a responsive local-first prototype. Overview summaries read records from the local Planner, Finance, Shopping, and Habits modules; they are not connected to real financial accounts or external services.
 
 ## Product vision
 
@@ -43,7 +43,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Web app manifest and install-oriented metadata.
 - GitHub Actions checks for unit tests, production dependency audit, TypeScript validation, and production builds.
 
-The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, friend connections, shared events, live financial integrations, secure document storage, or an AI backend. The Finance dashboard summary remains illustrative sample data; Shopping and Habits summaries use browser-local records. Personal Shopping, Habits, and Family data are stored locally in the current browser; Family is not yet a real multi-account collaboration feature. Planner backups are manual JSON files; there is no automatic cloud backup.
+The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, friend connections, shared events, live financial integrations, secure document storage, or an AI backend. Overview finance, shopping, and habit summaries are derived from browser-local records. Planner, Finance, Shopping, Habits, and Family preview data are stored in the current browser profile; Family is not yet a real multi-account collaboration feature. Planner backups are manual JSON files; there is no automatic cloud backup.
 
 ## Technology
 
