@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CalendarDays, Check, Circle, Clock3, Filter, Pencil, Plus, Search, Trash2, X } from "lucide-react";
-import { formatDate, isOverdue, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, CalendarDays, Check, Circle, Clock3, Download, Filter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { formatDate, isOverdue, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 
 type Priority = "Low" | "Medium" | "High";
 type Task = { id: string; title: string; dueDate: string; priority: Priority; category: string; done: boolean; createdAt: number };
@@ -25,6 +25,7 @@ export default function PlannerPage() {
   const [dueDate, setDueDate] = useState(localDate());
   const [priority, setPriority] = useState<Priority>("Medium");
   const [category, setCategory] = useState("Personal");
+  const importInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -74,6 +75,33 @@ export default function PlannerPage() {
     }
     resetForm();
   }
+  function exportBackup() {
+    const backup = { schemaVersion: 1, exportedAt: new Date().toISOString(), tasks };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lifehub-planner-${localDate()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+  async function importBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error("The backup file is larger than 2 MB.");
+      const parsed: unknown = JSON.parse(await file.text());
+      const importedTasks = parsePlannerBackup(parsed) as Task[] | null;
+      if (!importedTasks) throw new Error("This file is not a valid LifeHub Planner backup.");
+      if (!window.confirm(`Replace your current ${tasks.length} task(s) with ${importedTasks.length} task(s) from this backup?`)) return;
+      setTasks(importedTasks);
+      window.alert("Planner backup imported successfully.");
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "The backup could not be imported.");
+    } finally {
+      event.target.value = "";
+    }
+  }
   function toggleTask(id: string) { setTasks((current) => current.map((task) => task.id === id ? { ...task, done: !task.done } : task)); }
   function deleteTask(id: string) { setTasks((current) => current.filter((task) => task.id !== id)); }
 
@@ -81,7 +109,12 @@ export default function PlannerPage() {
     <header className="planner-topbar"><Link href="/" className="planner-back"><ArrowLeft size={16}/> Dashboard</Link><span className="planner-brand">life<span>hub</span><i>.</i></span><span className="planner-local">Saved on this device</span></header>
     <div className="planner-content">
       <div className="planner-eyebrow"><CalendarDays size={14}/> YOUR PERSONAL PLANNER</div>
-      <div className="planner-title-row"><div><h1>Make space for what matters.</h1><p>One clear list. A little less mental clutter.</p></div><button className="planner-primary" onClick={openCreateForm}><Plus size={16}/> New task</button></div>
+      <div className="planner-title-row"><div><h1>Make space for what matters.</h1><p>One clear list. A little less mental clutter.</p></div><div className="planner-utility-actions">
+        <button className="planner-secondary" onClick={() => importInput.current?.click()}><Upload size={14}/> Import</button>
+        <button className="planner-secondary" onClick={exportBackup} disabled={tasks.length === 0}><Download size={14}/> Export</button>
+        <input ref={importInput} className="planner-file-input" type="file" accept="application/json,.json" onChange={importBackup} aria-label="Import Planner backup"/>
+        <button className="planner-primary" onClick={openCreateForm}><Plus size={16}/> New task</button>
+      </div></div>
       <section className="planner-summary" aria-label="Task progress"><div><span className="planner-muted">YOUR PROGRESS</span><strong>{completed}<small> / {tasks.length} completed</small></strong></div><div className="planner-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width: progress + "%"}}/></div><b>{progress}%</b></section>
       <div className="planner-metrics"><span><b>{openTasks}</b> open</span><span className={overdue ? "has-overdue" : ""}><b>{overdue}</b> overdue</span><span><b>{completed}</b> completed</span></div>
       <section className="planner-list-panel">
@@ -96,7 +129,7 @@ export default function PlannerPage() {
           </article>;
         }) : <div className="planner-empty"><Filter size={22}/><b>{tasks.length === 0 ? "Your planner is clear" : "No tasks found"}</b><span>{tasks.length === 0 ? "Add your first task to start organizing your day." : "Try another filter or adjust your search."}</span></div>}</div>
       </section>
-      <p className="planner-footnote">Your tasks are currently stored in this browser only. They are not synced between devices yet.</p>
+      <p className="planner-footnote">Your tasks are stored in this browser only. Export a backup regularly to keep a copy; imports replace the current list after confirmation.</p>
     </div>
     {showForm && <div className="planner-overlay" onMouseDown={(e) => {if(e.target === e.currentTarget) resetForm();}}><form className="planner-modal" onSubmit={saveTask}><div className="planner-modal-head"><div><span className="planner-eyebrow">{editingId ? "UPDATE YOUR PLAN" : "NEW PRIORITY"}</span><h2>{editingId ? "Edit task" : "Add a task"}</h2></div><button type="button" className="planner-close" onClick={resetForm} aria-label="Close"><X size={18}/></button></div><label>Task name<input autoFocus required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to get done?"/></label><div className="planner-form-grid"><label>Due date<input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required/></label><label>Priority<select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}><option>Low</option><option>Medium</option><option>High</option></select></label></div><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Personal</option><option>Work</option><option>Shopping</option><option>Health</option><option>Study</option><option>Other</option></select></label><div className="planner-modal-actions"><button type="button" onClick={resetForm}>Cancel</button><button type="submit" className="planner-primary" disabled={!title.trim()}>{editingId ? "Save changes" : <><Plus size={15}/> Add task</>}</button></div></form></div>}
   </main>;
