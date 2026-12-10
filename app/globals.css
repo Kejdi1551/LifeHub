@@ -60,3 +60,11 @@
 .planner-category-filter select{max-width:145px;background:transparent;border:0;outline:0;color:#cbd6ce;font:11px var(--font);cursor:pointer}
 .planner-category-filter option{background:#141917;color:#edf3ef}
 @media(max-width:600px){.planner-list-tools{width:100%;flex-direction:column;align-items:stretch}.planner-category-filter select{max-width:none;flex:1}.planner-search{width:100%}}
+
+/* Planner due-date quick filters */
+.planner-date-filters{display:flex;align-items:center;gap:6px;padding:11px 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.planner-date-filters button{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;border:1px solid transparent;border-radius:6px;background:transparent;color:#89968e;padding:7px 9px;font:10px var(--font);white-space:nowrap}
+.planner-date-filters button:hover{border-color:#344238;color:#cbd6ce}
+.planner-date-filters button.selected{background:#233329;border-color:#344238;color:#b5ebc4}
+.planner-date-filters button span{font-size:9px;color:#7f9185}
+@media(max-width:600px){.planner-date-filters{padding:10px 12px;gap:3px}.planner-date-filters button{padding:7px 8px}}
