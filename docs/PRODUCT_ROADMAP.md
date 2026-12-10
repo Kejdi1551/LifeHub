@@ -88,7 +88,7 @@ The product should remain valuable without an AI subscription or third-party int
 **Goal:** A private household workspace for up to four separate accounts.
 
 - [x] Define family roles, invitation lifecycle, four-member capacity, chores, and assigned shopping items
-- [x] Add provider-neutral domain helpers and unit tests for family access, task completion, and shopping assignments
+- [x] Add provider-neutral domain helpers and unit tests for family access, task completion, shopping assignments, invite expiry, member removal, and archive\n- [x] Add provider-neutral PostgreSQL table proposal for family spaces, memberships, invitations, tasks, and shopping lists
 - [ ] Family dashboard and local prototype UI
 - [ ] Integrate family spaces with authenticated accounts and persistent membership
 - [ ] Transaction-safe seat limits, role changes, ownership transfer, and member removal
