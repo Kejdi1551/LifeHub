@@ -38,7 +38,8 @@ The product should remain valuable without an AI subscription or third-party int
 - [ ] Calendar view and timezone-aware dates
 - [ ] Recurring tasks with clear recurrence rules
 - [ ] Reminders with user-controlled preferences
-- [ ] Export and backup
+- [x] Manual JSON export and validated backup import
+- [ ] Automated backup reminders and cloud backup
 
 **Exit gate:** Planner data survives refreshes and is covered by tests. No fake sample values are presented as user data.
 
