@@ -16,7 +16,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 | --- | --- | --- |
 | Overview | Daily snapshot and priorities | Prototype |
 | Planner | Tasks, calendar, and reminders | Local task prototype |
-| Finance | Budgets, expenses, and savings goals | Planned; sample UI only |
+| Finance | Manual income and expense tracking, budgets, category summaries | Local-first MVP; no bank integrations |
 | Shopping | Reusable lists and purchase planning | Planned; sample UI only |
 | Habits | Routines and progress tracking | Planned; sample UI only |\n| Friends & Shared Events | Friend connections, collaborative calendar events, and shared expense tracking | Planned; specification available |
 | Vault | Organization of important documents | Planned |
