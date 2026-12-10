@@ -26,11 +26,13 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 
 - Responsive premium dark-mode dashboard for desktop and mobile.
 - Sidebar navigation between product areas.
-- Create tasks and mark them complete.
-- Planner tasks persist in the current browser using local storage.
+- Planner task creation, editing, completion, reopening, and deletion.
+- Due dates, priorities, and categories for planner tasks.
+- Planner search and status filters, with overdue task indicators.
+- Planner data validation and browser-local persistence.
 - Loading, error, and not-found route states.
 - Web app manifest and install-oriented metadata.
-- GitHub Actions workflow for TypeScript validation and production builds.
+- GitHub Actions checks for unit tests, production dependency audit, TypeScript validation, and production builds.
 
 The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, live financial integrations, secure document storage, or an AI backend.
 
@@ -59,11 +61,12 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Quality checks
 
 ```bash
+npm test
 npm run typecheck
 npm run build
 ```
 
-Pull requests targeting `main` run the same checks through GitHub Actions.
+Pull requests targeting `main` run the unit tests, production dependency audit, TypeScript validation, and production build through GitHub Actions.
 
 ## Privacy and security
 
@@ -114,7 +117,6 @@ Issues and focused pull requests are welcome. Please read [CONTRIBUTING.md](./CO
 
 MIT. See [LICENSE](./LICENSE).
 
-
 ## Current implementation status
 
-The active development branch includes an initial Planner route with task creation, completion, deletion, due dates, priorities, categories, search, and status filters. Planner data is stored locally in the current browser and is not yet synchronized across devices or accounts. The dashboard's finance, shopping, and habit summaries remain illustrative previews until their dedicated modules are implemented.
+The active development branch includes an initial Planner route with task creation, editing, completion, reopening, deletion, due dates, priorities, categories, search, and status filters. Planner data is stored locally in the current browser and is not yet synchronized across devices or accounts. The dashboard's finance, shopping, and habit summaries remain illustrative previews until their dedicated modules are implemented.
