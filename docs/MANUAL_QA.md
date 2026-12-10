@@ -53,3 +53,16 @@ This checklist complements the automated CI workflow. It is intended for a real 
 - Cross-tab updates rely on the browser Storage event and should be tested in the same browser profile.
 - Finance, Shopping, and Habits dashboard cards still contain illustrative sample data.
 - Automated CI currently runs unit tests, a production dependency audit, TypeScript validation, and a production build. It does not replace this manual browser/device checklist.
+
+
+## Calendar views
+
+- [ ] Switch between List and Calendar without losing task data or filters.
+- [ ] Month view renders a Monday-first six-week grid, including adjacent-month dates.
+- [ ] Previous/next month navigation works across December/January and leap years.
+- [ ] Week view starts on Monday and shows the selected date's week.
+- [ ] Day view shows only the selected date.
+- [ ] Selecting a date updates the selected-day panel and Add task uses that date.
+- [ ] Selecting a calendar task opens its edit form.
+- [ ] Status, category, and text filters apply consistently to calendar tasks.
+- [ ] Calendar remains usable at narrow mobile widths and with long task titles.
