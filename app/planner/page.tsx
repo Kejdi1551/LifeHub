@@ -44,6 +44,15 @@ export default function PlannerPage() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch { /* Session-only fallback. */ }
   }, [tasks, ready]);
 
+  useEffect(() => {
+    if (!showForm) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") resetForm();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showForm]);
+
   const categories = useMemo(() => [...new Set(tasks.map((task) => task.category))].sort((a, b) => a.localeCompare(b)), [tasks]);
   const visibleTasks = useMemo(() => tasks
     .filter((task) => filter === "All" || (filter === "Open" ? !task.done : task.done))
@@ -134,6 +143,6 @@ export default function PlannerPage() {
       </section>
       <p className="planner-footnote">Your tasks are stored in this browser only. Export a backup regularly to keep a copy; imports replace the current list after confirmation.</p>
     </div>
-    {showForm && <div className="planner-overlay" onMouseDown={(e) => {if(e.target === e.currentTarget) resetForm();}}><form className="planner-modal" onSubmit={saveTask}><div className="planner-modal-head"><div><span className="planner-eyebrow">{editingId ? "UPDATE YOUR PLAN" : "NEW PRIORITY"}</span><h2>{editingId ? "Edit task" : "Add a task"}</h2></div><button type="button" className="planner-close" onClick={resetForm} aria-label="Close"><X size={18}/></button></div><label>Task name<input autoFocus required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to get done?"/></label><div className="planner-form-grid"><label>Due date<input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required/></label><label>Priority<select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}><option>Low</option><option>Medium</option><option>High</option></select></label></div><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Personal</option><option>Work</option><option>Shopping</option><option>Health</option><option>Study</option><option>Other</option></select></label><div className="planner-modal-actions"><button type="button" onClick={resetForm}>Cancel</button><button type="submit" className="planner-primary" disabled={!title.trim()}>{editingId ? "Save changes" : <><Plus size={15}/> Add task</>}</button></div></form></div>}
+    {showForm && <div className="planner-overlay" onMouseDown={(e) => {if(e.target === e.currentTarget) resetForm();}}><form className="planner-modal" role="dialog" aria-modal="true" aria-labelledby="planner-modal-title" onSubmit={saveTask}><div className="planner-modal-head"><div><span className="planner-eyebrow">{editingId ? "UPDATE YOUR PLAN" : "NEW PRIORITY"}</span><h2 id="planner-modal-title">{editingId ? "Edit task" : "Add a task"}</h2></div><button type="button" className="planner-close" onClick={resetForm} aria-label="Close"><X size={18}/></button></div><label>Task name<input autoFocus required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to get done?"/></label><div className="planner-form-grid"><label>Due date<input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required/></label><label>Priority<select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}><option>Low</option><option>Medium</option><option>High</option></select></label></div><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}>{!["Personal", "Work", "Shopping", "Health", "Study", "Other"].includes(category) && <option value={category}>{category}</option>}<option>Personal</option><option>Work</option><option>Shopping</option><option>Health</option><option>Study</option><option>Other</option></select></label><div className="planner-modal-actions"><button type="button" onClick={resetForm}>Cancel</button><button type="submit" className="planner-primary" disabled={!title.trim()}>{editingId ? "Save changes" : <><Plus size={15}/> Add task</>}</button></div></form></div>}
   </main>;
 }
