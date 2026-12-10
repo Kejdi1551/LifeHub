@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CalendarDays, Check, Circle, Clock3, Download, Filter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
-import { formatDate, isOverdue, matchesDueDateFilter, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
+import { ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Circle, Clock3, Download, Filter, List, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { addDaysToDate, formatDate, getCalendarDates, isOverdue, matchesDueDateFilter, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 
 type Priority = "Low" | "Medium" | "High";
 type Task = { id: string; title: string; dueDate: string; priority: Priority; category: string; done: boolean; createdAt: number };
 type FilterKey = "All" | "Open" | "Completed";
 type DateFilterKey = "Any date" | "Today" | "Next 7 days" | "Overdue";
+type CalendarView = "Month" | "Week" | "Day";
+type PlannerView = "List" | "Calendar";
 
 const STORAGE_KEY = "lifehub.planner.v1";
 function localDate() {
@@ -23,6 +25,10 @@ export default function PlannerPage() {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [dateFilter, setDateFilter] = useState<DateFilterKey>("Any date");
+  const [plannerView, setPlannerView] = useState<PlannerView>("List");
+  const [calendarView, setCalendarView] = useState<CalendarView>("Month");
+  const [calendarAnchor, setCalendarAnchor] = useState(localDate);
+  const [selectedDate, setSelectedDate] = useState(localDate);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -126,10 +132,47 @@ export default function PlannerPage() {
     .filter((task) => matchesDueDateFilter(task, today, dateFilter))
     .filter((task) => (task.title + " " + task.category).toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt), [tasks, filter, selectedCategory, dateFilter, query, today]);
+  const calendarDates = useMemo(() => getCalendarDates(calendarAnchor, calendarView), [calendarAnchor, calendarView]);
+  const calendarTasks = useMemo(() => tasks
+    .filter((task) => filter === "All" || (filter === "Open" ? !task.done : task.done))
+    .filter((task) => selectedCategory === "All" || task.category === selectedCategory)
+    .filter((task) => (task.title + " " + task.category).toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt),
+    [tasks, filter, selectedCategory, query]);
+  const selectedDateTasks = calendarTasks.filter((task) => task.dueDate === selectedDate);
+  const calendarHeading = calendarView === "Day"
+    ? formatDate(calendarAnchor)
+    : new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric", timeZone: "UTC" })
+      .format(new Date(calendarAnchor + "T12:00:00.000Z"));
+
   const completed = tasks.filter((task) => task.done).length;
   const openTasks = tasks.length - completed;
   const overdue = tasks.filter((task) => !task.done && isOverdue(task.dueDate, today)).length;
   const progress = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+
+  function moveCalendar(direction: -1 | 1) {
+    if (calendarView === "Month") {
+      const [year, month] = calendarAnchor.split("-").map(Number);
+      const next = new Date(Date.UTC(year, month - 1 + direction, 1));
+      const nextAnchor = next.toISOString().slice(0, 10);
+      setCalendarAnchor(nextAnchor);
+      setSelectedDate(nextAnchor);
+      return;
+    }
+    const nextAnchor = addDaysToDate(calendarAnchor, direction * (calendarView === "Week" ? 7 : 1));
+    if (nextAnchor) {
+      setCalendarAnchor(nextAnchor);
+      setSelectedDate(nextAnchor);
+    }
+  }
+  function openCreateFormForDate(date: string) {
+    setTitle("");
+    setDueDate(date);
+    setPriority("Medium");
+    setCategory("Personal");
+    setEditingId(null);
+    setShowForm(true);
+  }
 
   function resetForm() {
     setTitle(""); setDueDate(localDate()); setPriority("Medium"); setCategory("Personal");
@@ -207,7 +250,41 @@ export default function PlannerPage() {
         <nav className="planner-date-filters" aria-label="Filter tasks by due date">
           {(["Any date", "Today", "Next 7 days", "Overdue"] as DateFilterKey[]).map((item) => <button key={item} type="button" className={dateFilter === item ? "selected" : ""} aria-pressed={dateFilter === item} onClick={() => setDateFilter(item)}>{item}<span>{dateFilterCounts[item]}</span></button>)}
         </nav>
-        <div className="planner-task-list" aria-live="polite" aria-relevant="additions removals" aria-busy={!ready}>{!ready ? <div className="planner-empty" role="status"><b>Loading your tasks…</b><span>Getting your local Planner ready.</span></div> : visibleTasks.length ? visibleTasks.map((task) => {
+        <div className="planner-view-switch" aria-label="Planner display">
+          <div className="planner-view-tabs">
+            <button type="button" className={plannerView === "List" ? "selected" : ""} aria-pressed={plannerView === "List"} onClick={() => setPlannerView("List")}><List size={14}/> List</button>
+            <button type="button" className={plannerView === "Calendar" ? "selected" : ""} aria-pressed={plannerView === "Calendar"} onClick={() => setPlannerView("Calendar")}><CalendarDays size={14}/> Calendar</button>
+          </div>
+          {plannerView === "Calendar" && <div className="planner-calendar-controls">
+            <div className="planner-calendar-nav"><button type="button" onClick={() => moveCalendar(-1)} aria-label="Previous period"><ChevronLeft size={16}/></button><strong>{calendarHeading}</strong><button type="button" onClick={() => moveCalendar(1)} aria-label="Next period"><ChevronRight size={16}/></button></div>
+            <div className="planner-view-tabs planner-calendar-modes">{(["Month", "Week", "Day"] as CalendarView[]).map((item) => <button type="button" key={item} className={calendarView === item ? "selected" : ""} aria-pressed={calendarView === item} onClick={() => setCalendarView(item)}>{item}</button>)}</div>
+            <button type="button" className="planner-today-button" onClick={() => {setCalendarAnchor(today); setSelectedDate(today);}}>Today</button>
+          </div>}
+        </div>
+        {plannerView === "Calendar" && <section className={`planner-calendar planner-calendar-${calendarView.toLowerCase()}`} aria-label={`${calendarView} calendar`}>
+          {calendarView !== "Day" && <div className="planner-calendar-weekdays">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day}>{day}</span>)}</div>}
+          <div className="planner-calendar-grid">
+            {calendarDates.map((date) => {
+              const dayTasks = calendarTasks.filter((task) => task.dueDate === date);
+              const inCurrentMonth = date.slice(0, 7) === calendarAnchor.slice(0, 7);
+              return <article key={date} className={`planner-calendar-cell ${inCurrentMonth ? "" : "outside-month"} ${date === today ? "is-today" : ""} ${date === selectedDate ? "is-selected" : ""}`}>
+                <button type="button" className="planner-calendar-date" aria-pressed={date === selectedDate} onClick={() => setSelectedDate(date)}>
+                  <span>{Number(date.slice(8, 10))}</span>{date === today && <i>Today</i>}
+                </button>
+                <div className="planner-calendar-events">
+                  {dayTasks.slice(0, calendarView === "Day" ? 8 : 3).map((task) => <button type="button" key={task.id} className={`planner-calendar-event ${task.done ? "is-done" : ""} priority-${task.priority.toLowerCase()}`} onClick={() => openEditForm(task)} title={task.title}>{task.title}</button>)}
+                  {dayTasks.length > (calendarView === "Day" ? 8 : 3) && <span className="planner-calendar-more">+{dayTasks.length - (calendarView === "Day" ? 8 : 3)} more</span>}
+                </div>
+              </article>;
+            })}
+          </div>
+        </section>}
+        {plannerView === "Calendar" && <section className="planner-selected-day" aria-label={`Tasks for ${formatDate(selectedDate)}`}>
+          <div><span className="planner-muted">SELECTED DAY</span><strong>{formatDate(selectedDate)}</strong></div>
+          <button type="button" className="planner-primary" onClick={() => openCreateFormForDate(selectedDate)}><Plus size={14}/> Add task</button>
+          {selectedDateTasks.length ? <div className="planner-selected-day-list">{selectedDateTasks.map((task) => <button type="button" key={task.id} onClick={() => openEditForm(task)} className={task.done ? "is-done" : ""}><span>{task.title}</span><small>{task.category} · {task.priority}</small></button>)}</div> : <p>No tasks scheduled for this day.</p>}
+        </section>}
+        {plannerView === "List" && <div className="planner-task-list" aria-live="polite" aria-relevant="additions removals" aria-busy={!ready}>{!ready ? <div className="planner-empty" role="status"><b>Loading your tasks…</b><span>Getting your local Planner ready.</span></div> : visibleTasks.length ? visibleTasks.map((task) => {
           const taskIsOverdue = !task.done && isOverdue(task.dueDate, today);
           return <article className={`planner-task ${task.done ? "is-done" : ""}`} key={task.id}>
             <button className="planner-check" aria-label={task.done ? "Mark as open" : "Complete task"} onClick={() => toggleTask(task.id)}>{task.done ? <Check size={14}/> : <Circle size={17}/>}</button>
@@ -215,7 +292,7 @@ export default function PlannerPage() {
             <button className="planner-action" aria-label={`Edit ${task.title}`} onClick={() => openEditForm(task)}><Pencil size={14}/></button>
             <button className="planner-delete" aria-label={`Delete ${task.title}`} onClick={() => deleteTask(task.id)}><Trash2 size={15}/></button>
           </article>;
-        }) : <div className="planner-empty"><Filter size={22}/><b>{tasks.length === 0 ? "Your planner is clear" : "No tasks found"}</b><span>{tasks.length === 0 ? "Add your first task to start organizing your day." : "Try another filter or adjust your search."}</span></div>}</div>
+        }) : <div className="planner-empty"><Filter size={22}/><b>{tasks.length === 0 ? "Your planner is clear" : "No tasks found"}</b><span>{tasks.length === 0 ? "Add your first task to start organizing your day." : "Try another filter or adjust your search."}</span></div>}</div>}
       </section>
       <p className="planner-footnote">Your tasks are stored in this browser only. Export a backup regularly to keep a copy; imports replace the current list after confirmation.</p>
     </div>
