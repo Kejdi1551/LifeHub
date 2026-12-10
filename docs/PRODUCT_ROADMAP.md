@@ -109,7 +109,8 @@ The product should remain valuable without an AI subscription or third-party int
 - [ ] Cross-device habit synchronization and timezone-travel policy
 - [x] Manual income and expense tracking (local-first Finance MVP: transactions, monthly budget, category breakdown, CSV export)
 - [ ] Savings goals and extended financial summaries
-- [ ] Cross-module overview with real user data
+- [x] Unified Overview reads live Planner, Finance, Shopping, and Habits data; includes combined recent-activity timeline
+- [ ] Cross-module notifications, actionable shortcuts, and date-range insights
 
 **Exit gate:** Each module has clear data ownership, useful empty states, validation, and automated tests. Shopping currently remains personal and device-local; Family shopping remains a separate local preview until authenticated family membership is implemented.
 
