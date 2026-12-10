@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 import { sanitizeShoppingItems, SHOPPING_STORAGE_KEY } from "@/lib/shopping-utils.mjs";
 import { HABITS_STORAGE_KEY, sanitizeHabits, summarizeHabits } from "@/lib/habits-utils.mjs";
+import { FINANCE_BUDGET_KEY, FINANCE_STORAGE_KEY, sanitizeFinanceRecords, sanitizeMonthlyBudget, summarizeFinance } from "@/lib/finance-utils.mjs";
+import { buildOverviewActivity } from "@/lib/overview-utils.mjs";
 import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check,
   CheckCircle2, ChevronDown, CircleHelp, Command, LayoutDashboard,
@@ -14,8 +16,10 @@ import {
 type Task = { id: string; title: string; dueDate: string; priority: "Low" | "Medium" | "High"; category: string; done: boolean; createdAt: number };
 type ShoppingItem = { id: string; name: string; quantity: number; category: string; note: string; addedAt: string | null; purchased: boolean };
 type Habit = { id: string; name: string; color: string; days: number[]; checkIns: string[]; createdAt: string };
+type FinanceRecord = { id: string; type: "income" | "expense"; amountMinor: number; category: string; note: string; date: string; createdAt: number };
 
 const PLANNER_STORAGE_KEY = "lifehub.planner.v1";
+const financeMoney = (minor: number) => new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 2 }).format(minor / 100);
 function localDate() {
   const date = new Date();
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
@@ -35,6 +39,8 @@ export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([]);
   const [habits, setHabits] = useState<Habit[]>([]);
+  const [financeRecords, setFinanceRecords] = useState<FinanceRecord[]>([]);
+  const [monthlyBudget, setMonthlyBudget] = useState(0);
   const [mobileNav, setMobileNav] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const [tasksReady, setTasksReady] = useState(false);
@@ -90,6 +96,27 @@ export default function Home() {
       window.removeEventListener("focus", refreshToday);
       document.removeEventListener("visibilitychange", refreshToday);
     };
+  }, []);
+
+  useEffect(() => {
+    const loadFinance = () => {
+      try {
+        const raw = localStorage.getItem(FINANCE_STORAGE_KEY);
+        setFinanceRecords(sanitizeFinanceRecords(raw ? JSON.parse(raw) : []) as FinanceRecord[]);
+        const budgetRaw = localStorage.getItem(FINANCE_BUDGET_KEY);
+        setMonthlyBudget(sanitizeMonthlyBudget(budgetRaw ? JSON.parse(budgetRaw) : 0));
+      } catch {
+        setFinanceRecords([]);
+        setMonthlyBudget(0);
+      }
+    };
+    const syncFinance = (event: StorageEvent) => {
+      if (event.key !== FINANCE_STORAGE_KEY && event.key !== FINANCE_BUDGET_KEY && event.key !== null) return;
+      loadFinance();
+    };
+    loadFinance();
+    window.addEventListener("storage", syncFinance);
+    return () => window.removeEventListener("storage", syncFinance);
   }, []);
 
   useEffect(() => {
@@ -150,6 +177,10 @@ export default function Home() {
   const completed = todayTasks.filter((task) => task.done).length;
   const progress = useMemo(() => Math.round((completed / Math.max(todayTasks.length, 1)) * 100), [completed, todayTasks.length]);
   const habitSummary = useMemo(() => summarizeHabits(habits, today), [habits, today]);
+  const financeMonth = today.slice(0, 7);
+  const financeSummary = useMemo(() => summarizeFinance(financeRecords, financeMonth), [financeRecords, financeMonth]);
+  const budgetPercent = monthlyBudget > 0 ? Math.min(100, Math.round(financeSummary.expenseMinor / monthlyBudget * 100)) : 0;
+  const activity = useMemo(() => buildOverviewActivity({ tasks, financeRecords, shoppingItems, habits, limit: 6 }), [tasks, financeRecords, shoppingItems, habits]);
 
   return (
     <main className="app-shell">
@@ -191,7 +222,7 @@ export default function Home() {
 
           <div className="section-heading"><div><h3>Your overview</h3><p>A clear view of what matters right now.</p></div><button className="text-button" type="button" disabled title="Date range selection is coming soon">Last 7 days <ChevronDown size={14} /></button></div>
           <div className="stats-grid">
-            <article className="stat-card"><div className="stat-top"><span>Monthly budget <small className="sample-label">SAMPLE</small></span><span className="stat-icon green"><Wallet size={17} /></span></div><div className="stat-value">€2,450<span className="stat-unit">.00</span></div><div className="stat-foot"><span className="trend positive"><ArrowUpRight size={13} /> 8.2%</span><span>vs. last month</span></div><div className="budget-track"><i /></div><div className="stat-caption">€1,620 spent <span>·</span> €830 remaining</div></article>
+            <article className="stat-card"><div className="stat-top"><span>Monthly spending</span><span className="stat-icon green"><Wallet size={17} /></span></div><div className="stat-value">{financeMoney(financeSummary.expenseMinor)}</div><div className="stat-foot"><span className="trend neutral">{financeSummary.transactionCount} transactions</span><span>{monthlyBudget ? `${budgetPercent}% of budget` : "No budget set"}</span></div><div className="budget-track"><i style={{width: `${budgetPercent}%`}} /></div><div className="stat-caption">{monthlyBudget ? `${financeMoney(Math.max(0, monthlyBudget-financeSummary.expenseMinor))} budget remaining` : `${financeMoney(financeSummary.incomeMinor)} income recorded`} <span>·</span> <button className="view-all" onClick={() => window.location.assign("/finance")}>Open finance <ArrowUpRight size={14}/></button></div></article>
             <article className="stat-card"><div className="stat-top"><span>Tasks completed</span><span className="stat-icon purple"><CheckCircle2 size={17} /></span></div><div className="stat-value">{completed}<span className="stat-unit">/{todayTasks.length}</span></div><div className="stat-foot"><span className="trend positive"><ArrowUpRight size={13} /> {progress}%</span><span>of today’s tasks</span></div><div className="mini-bars"><i /><i /><i /><i /><i /><i /><i /></div><div className="stat-caption">Keep your momentum going.</div></article>
             <article className="stat-card"><div className="stat-top"><span>Shopping list</span><span className="stat-icon orange"><ShoppingBag size={17} /></span></div><div className="stat-value">{shoppingItems.filter(item => !item.purchased).length}<span className="stat-unit"> items</span></div><div className="stat-foot"><span className="trend neutral">{shoppingItems.filter(item => item.purchased).length} purchased</span></div><div className="shopping-preview">{shoppingItems.filter(item => !item.purchased).slice(0,2).map(item => <span key={item.id}>{item.name}</span>)}{shoppingItems.filter(item => !item.purchased).length > 2 && <span>+{shoppingItems.filter(item => !item.purchased).length - 2} more</span>}{!shoppingItems.length && <span>Your list is empty</span>}</div><div className="stat-caption"><button className="view-all" onClick={() => window.location.assign("/shopping")}>Open shopping list <ArrowUpRight size={14}/></button></div></article>
           </div>
@@ -200,6 +231,7 @@ export default function Home() {
             <section className="panel tasks-panel"><div className="panel-heading"><div><h3>Today’s priorities</h3><p>{completed} of {todayTasks.length} completed</p></div><button className="add-button" onClick={() => window.location.assign("/planner")}><Plus size={16} /> Add task</button></div><div className="task-progress"><span style={{ width: `${progress}%` }} /></div><div className="task-list">{todayTasks.length ? todayTasks.map((task) => <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}><span className="task-check" aria-hidden="true">{task.done && <Check size={13} />}</span><span className="task-title">{task.title}</span><span className="task-tag">{task.category}</span><span className="task-time"><Clock3 size={13} />{formatDate(task.dueDate)}</span></div>) : <p className="state-description">No tasks scheduled for today. Add one in your Planner.</p>}</div><button className="view-all" onClick={() => window.location.assign("/planner")}>Open planner <ArrowUpRight size={14} /></button></section>
             <section className="panel focus-panel"><div className="panel-heading"><div><h3>Your focus <small className="sample-label">SAMPLE</small></h3><p>Small steps add up.</p></div><button className="subtle-icon" type="button" disabled aria-label="More focus options (coming soon)"><MoreHorizontal size={19} /></button></div><div className="focus-content"><div className="focus-ring" style={{ background: `conic-gradient(#82d69d 0 ${habitSummary.completionRate}%, #2b3930 ${habitSummary.completionRate}% 100%)` }}><div><Target size={22} /><b>{habitSummary.completedToday}<span>/{habitSummary.dueToday}</span></b><small>habits today</small></div></div><div className="focus-text"><b>{habitSummary.dueToday ? "You’re building consistency." : "Make space for a small win."}</b><p>{habitSummary.dueToday ? `${habitSummary.completedToday} of ${habitSummary.dueToday} scheduled habits checked in today.` : "Add a simple routine and start tracking your progress."}</p><button type="button" onClick={() => window.location.assign("/habits")}>View habits <ArrowUpRight size={14} /></button></div></div><div className="focus-footer"><span><span className="streak-dot" /> {habitSummary.checkInsLast7} check-ins this week</span><span>Personal growth</span></div></section>
           </div>
+          <section className="panel overview-activity"><div className="panel-heading"><div><h3>Recent activity</h3><p>A combined timeline from your personal spaces.</p></div><Activity size={18} /></div><div className="overview-activity-list">{activity.length ? activity.map(event => <article key={event.id}><span className={`overview-activity-icon ${event.kind}`}>{event.kind === "finance" ? <Wallet size={14}/> : event.kind === "shopping" ? <ShoppingBag size={14}/> : event.kind === "habit" ? <Target size={14}/> : <CheckCircle2 size={14}/>}</span><div><b>{event.title}</b><small>{event.detail}</small></div><time>{event.date ?? "Recently"}</time></article>) : <p className="state-description">Your recent tasks, spending, shopping and habit check-ins will appear here as you use LifeHub.</p>}</div></section>
           <footer className="footer"><span>© 2026 LifeHub</span><span>Made for a more intentional everyday.</span><span className="footer-status"><i /> Prototype preview · Local data</span></footer>
         </div>
       </section>
