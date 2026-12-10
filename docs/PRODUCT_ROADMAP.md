@@ -37,7 +37,7 @@ The product should remain valuable without an AI subscription or third-party int
 - [x] Edit, complete, reopen, and delete tasks
 - [x] Confirmation before deleting a task
 - [x] Search and filters (text, status, category, and due date)
-- [ ] Calendar view and timezone-aware dates
+- [x] Month, week, and day calendar views with timezone-safe date navigation
 - [ ] Recurring tasks with clear recurrence rules
 - [ ] Reminders with user-controlled preferences
 - [x] Manual JSON export and validated backup import
