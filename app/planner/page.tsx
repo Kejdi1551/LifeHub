@@ -179,10 +179,10 @@ export default function PlannerPage() {
     <div className="planner-content">
       <div className="planner-eyebrow"><CalendarDays size={14}/> YOUR PERSONAL PLANNER</div>
       <div className="planner-title-row"><div><h1>Make space for what matters.</h1><p>One clear list. A little less mental clutter.</p></div><div className="planner-utility-actions">
-        <button className="planner-secondary" onClick={() => importInput.current?.click()}><Upload size={14}/> Import</button>
+        <button className="planner-secondary" onClick={() => importInput.current?.click()} disabled={!ready}><Upload size={14}/> Import</button>
         <button className="planner-secondary" onClick={exportBackup} disabled={tasks.length === 0}><Download size={14}/> Export</button>
         <input ref={importInput} className="planner-file-input" type="file" accept="application/json,.json" onChange={importBackup} aria-label="Import Planner backup"/>
-        <button className="planner-primary" onClick={openCreateForm}><Plus size={16}/> New task</button>
+        <button className="planner-primary" onClick={openCreateForm} disabled={!ready}><Plus size={16}/> New task</button>
       </div></div>
       <section className="planner-summary" aria-label="Task progress"><div><span className="planner-muted">YOUR PROGRESS</span><strong>{completed}<small> / {tasks.length} completed</small></strong></div><div className="planner-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width: progress + "%"}}/></div><b>{progress}%</b></section>
       <div className="planner-metrics"><span><b>{openTasks}</b> open</span><span className={overdue ? "has-overdue" : ""}><b>{overdue}</b> overdue</span><span><b>{completed}</b> completed</span></div>
@@ -191,7 +191,7 @@ export default function PlannerPage() {
         <nav className="planner-date-filters" aria-label="Filter tasks by due date">
           {(["Any date", "Today", "Next 7 days", "Overdue"] as DateFilterKey[]).map((item) => <button key={item} type="button" className={dateFilter === item ? "selected" : ""} aria-pressed={dateFilter === item} onClick={() => setDateFilter(item)}>{item}<span>{dateFilterCounts[item]}</span></button>)}
         </nav>
-        <div className="planner-task-list" aria-live="polite" aria-relevant="additions removals">{visibleTasks.length ? visibleTasks.map((task) => {
+        <div className="planner-task-list" aria-live="polite" aria-relevant="additions removals" aria-busy={!ready}>{!ready ? <div className="planner-empty" role="status"><b>Loading your tasks…</b><span>Getting your local Planner ready.</span></div> : visibleTasks.length ? visibleTasks.map((task) => {
           const taskIsOverdue = !task.done && isOverdue(task.dueDate, localDate());
           return <article className={`planner-task ${task.done ? "is-done" : ""}`} key={task.id}>
             <button className="planner-check" aria-label={task.done ? "Mark as open" : "Complete task"} onClick={() => toggleTask(task.id)}>{task.done ? <Check size={14}/> : <Circle size={17}/>}</button>
