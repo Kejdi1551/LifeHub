@@ -113,3 +113,8 @@ Issues and focused pull requests are welcome. Please read [CONTRIBUTING.md](./CO
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+
+## Current implementation status
+
+The active development branch includes an initial Planner route with task creation, completion, deletion, due dates, priorities, categories, search, and status filters. Planner data is stored locally in the current browser and is not yet synchronized across devices or accounts. The dashboard's finance, shopping, and habit summaries remain illustrative previews until their dedicated modules are implemented.
