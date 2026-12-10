@@ -30,6 +30,17 @@ export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [mobileNav, setMobileNav] = useState(false);
   const [tasksReady, setTasksReady] = useState(false);
+  const [today, setToday] = useState(localDate);
+
+  useEffect(() => {
+    const refreshToday = () => setToday(localDate());
+    window.addEventListener("focus", refreshToday);
+    document.addEventListener("visibilitychange", refreshToday);
+    return () => {
+      window.removeEventListener("focus", refreshToday);
+      document.removeEventListener("visibilitychange", refreshToday);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -54,7 +65,7 @@ export default function Home() {
     }
   }, [tasks, tasksReady]);
 
-  const todayTasks = useMemo(() => tasks.filter((task) => task.dueDate === localDate()), [tasks]);
+  const todayTasks = useMemo(() => tasks.filter((task) => task.dueDate === today), [tasks, today]);
   const completed = todayTasks.filter((task) => task.done).length;
   const progress = useMemo(() => Math.round((completed / Math.max(todayTasks.length, 1)) * 100), [completed, todayTasks.length]);
 
