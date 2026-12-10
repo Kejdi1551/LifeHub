@@ -3,6 +3,20 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+function getSiteUrl() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!configured) return "http://localhost:3000";
+  try {
+    const url = new URL(configured);
+    if (url.protocol !== "https:" && !(url.protocol === "http:" && url.hostname === "localhost")) {
+      return "http://localhost:3000";
+    }
+    return url.origin;
+  } catch {
+    return "http://localhost:3000";
+  }
+}
+
 function readCredentials(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
@@ -29,15 +43,10 @@ export async function signUp(formData: FormData) {
   if ("error" in credentials) redirect("/signup?error=invalid-input");
   const displayName = String(formData.get("displayName") ?? "").trim().slice(0, 60);
   const supabase = await createClient();
-  const origin = (await import("next/headers")).headers;
-  const headerStore = await origin();
-  const forwardedHost = headerStore.get("x-forwarded-host");
-  const host = forwardedHost ?? headerStore.get("host") ?? "localhost:3000";
-  const protocol = host.includes("localhost") ? "http" : "https";
   const { error } = await supabase.auth.signUp({
     ...credentials,
     options: {
-      emailRedirectTo: `${protocol}://${host}/auth/callback`,
+      emailRedirectTo: `${getSiteUrl()}/auth/callback`,
       data: { display_name: displayName || credentials.email.split("@")[0] },
     },
   });
@@ -51,11 +60,8 @@ export async function requestPasswordReset(formData: FormData) {
     redirect("/forgot-password?error=invalid-input");
   }
   const supabase = await createClient();
-  const headerStore = await (await import("next/headers")).headers();
-  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host") ?? "localhost:3000";
-  const protocol = host.includes("localhost") ? "http" : "https";
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${protocol}://${host}/auth/callback?next=/reset-password`,
+    redirectTo: `${getSiteUrl()}/auth/callback?next=/reset-password`,
   });
   if (error) redirect("/forgot-password?error=reset-failed");
   redirect("/forgot-password?message=check-email");
