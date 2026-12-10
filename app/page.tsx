@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check,
   CheckCircle2, ChevronDown, CircleHelp, Command, LayoutDashboard,
@@ -30,6 +30,37 @@ export default function Home() {
   const [showAdd, setShowAdd] = useState(false);
   const [newTask, setNewTask] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
+  const [tasksReady, setTasksReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedTasks = window.localStorage.getItem("lifehub.tasks.v1");
+      if (savedTasks) {
+        const parsed: unknown = JSON.parse(savedTasks);
+        if (Array.isArray(parsed) && parsed.every((item) =>
+          item && typeof item.id === "number" && typeof item.title === "string" &&
+          typeof item.time === "string" && typeof item.done === "boolean" &&
+          typeof item.tag === "string"
+        )) {
+          setTasks(parsed as Task[]);
+        }
+      }
+    } catch {
+      // If browser storage is unavailable or malformed, keep the safe starter tasks.
+    } finally {
+      setTasksReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!tasksReady) return;
+    try {
+      window.localStorage.setItem("lifehub.tasks.v1", JSON.stringify(tasks));
+    } catch {
+      // The planner remains usable for this session if storage is unavailable.
+    }
+  }, [tasks, tasksReady]);
+
   const completed = tasks.filter((task) => task.done).length;
   const progress = useMemo(() => Math.round((completed / Math.max(tasks.length, 1)) * 100), [completed, tasks.length]);
 
@@ -90,7 +121,7 @@ export default function Home() {
             <section className="panel tasks-panel"><div className="panel-heading"><div><h3>Today’s priorities</h3><p>{completed} of {tasks.length} completed</p></div><button className="add-button" onClick={() => setShowAdd(true)}><Plus size={16} /> Add task</button></div><div className="task-progress"><span style={{ width: `${progress}%` }} /></div><div className="task-list">{tasks.map((task) => <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}><button className="task-check" aria-label={task.done ? "Mark incomplete" : "Mark complete"} onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: !item.done } : item))}>{task.done && <Check size={13} />}</button><span className="task-title">{task.title}</span><span className="task-tag">{task.tag}</span><span className="task-time"><Clock3 size={13} />{task.time}</span></div>)}</div><button className="view-all" onClick={() => setActive("Planner")}>Open planner <ArrowUpRight size={14} /></button></section>
             <section className="panel focus-panel"><div className="panel-heading"><div><h3>Your focus</h3><p>Small steps add up.</p></div><button className="subtle-icon" aria-label="More focus options"><MoreHorizontal size={19} /></button></div><div className="focus-content"><div className="focus-ring"><div><Target size={22} /><b>2<span>/3</span></b><small>habits today</small></div></div><div className="focus-text"><b>You’re building consistency.</b><p>You’ve checked in on 2 of your 3 daily habits. One more to go.</p><button onClick={() => setActive("Habits")}>View habits <ArrowUpRight size={14} /></button></div></div><div className="focus-footer"><span><span className="streak-dot" /> 4-day streak</span><span>Personal growth</span></div></section>
           </div>
-          <footer className="footer"><span>© 2026 LifeHub</span><span>Made for a more intentional everyday.</span><span className="footer-status"><i /> All systems operational</span></footer>
+          <footer className="footer"><span>© 2026 LifeHub</span><span>Made for a more intentional everyday.</span><span className="footer-status"><i /> Prototype preview · Sample data</span></footer>
         </div>
       </section>
 
