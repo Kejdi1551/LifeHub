@@ -36,7 +36,8 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Dashboard daily priorities and completion progress are derived from the same Planner task records; no separate demo task list is maintained.
 - Versioned JSON backup export and validated import with replacement confirmation.
 - Personal Shopping module with validated local storage, quantities, categories, combined search/filters, purchase tracking, and CSV export.
-- Family local interactive preview for household tasks and shopping; no real invitations, accounts, or synchronization.\n- Provider-independent, unit-tested domain helpers for friend-request state transitions and exact integer-minor-unit expense split validation (not yet connected to accounts or a backend).
+- Family local interactive preview for household tasks and shopping; no real invitations, accounts, or synchronization.
+- Provider-independent, unit-tested domain helpers for friend-request state transitions and exact integer-minor-unit expense split validation (not yet connected to accounts or a backend).
 - Loading, error, and not-found route states.
 - Web app manifest and install-oriented metadata.
 - GitHub Actions checks for unit tests, production dependency audit, TypeScript validation, and production builds.
