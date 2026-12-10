@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CalendarDays, Check, Circle, Clock3, Download, Filter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
-import { formatDate, isDueWithinDays, isOverdue, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
+import { formatDate, isDueWithinDays, isOverdue, matchesDueDateFilter, parsePlannerBackup, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 
 type Priority = "Low" | "Medium" | "High";
 type Task = { id: string; title: string; dueDate: string; priority: Priority; category: string; done: boolean; createdAt: number };
@@ -61,20 +61,15 @@ export default function PlannerPage() {
   const today = localDate();
   const dateFilterCounts = {
     "Any date": tasks.length,
-    Today: tasks.filter((task) => task.dueDate === today).length,
-    "Next 7 days": tasks.filter((task) => isDueWithinDays(task.dueDate, today, 7)).length,
-    Overdue: tasks.filter((task) => !task.done && isOverdue(task.dueDate, today)).length,
+    Today: tasks.filter((task) => matchesDueDateFilter(task, today, "Today")).length,
+    "Next 7 days": tasks.filter((task) => matchesDueDateFilter(task, today, "Next 7 days")).length,
+    Overdue: tasks.filter((task) => matchesDueDateFilter(task, today, "Overdue")).length,
   };
   const categories = useMemo(() => [...new Set(tasks.map((task) => task.category))].sort((a, b) => a.localeCompare(b)), [tasks]);
   const visibleTasks = useMemo(() => tasks
     .filter((task) => filter === "All" || (filter === "Open" ? !task.done : task.done))
     .filter((task) => selectedCategory === "All" || task.category === selectedCategory)
-    .filter((task) => {
-      if (dateFilter === "Today") return task.dueDate === today;
-      if (dateFilter === "Next 7 days") return isDueWithinDays(task.dueDate, today, 7);
-      if (dateFilter === "Overdue") return !task.done && isOverdue(task.dueDate, today);
-      return true;
-    })
+    .filter((task) => matchesDueDateFilter(task, today, dateFilter))
     .filter((task) => (task.title + " " + task.category).toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt), [tasks, filter, selectedCategory, dateFilter, query, today]);
   const completed = tasks.filter((task) => task.done).length;
