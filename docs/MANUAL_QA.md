@@ -69,6 +69,15 @@ This checklist complements the automated CI workflow. It is intended for a real 
 - [ ] Open Habits in another tab and verify check-ins synchronize.
 - [ ] Test an empty state and a narrow mobile viewport.
 
+## Unified Overview
+
+- [ ] Record income and expenses in Finance; verify the Overview monthly spending card updates after switching back or refreshing.
+- [ ] Set and change the monthly budget; verify the remaining budget and percentage update.
+- [ ] Add/complete Planner tasks, add/purchase Shopping items, and check in Habits; verify the combined activity feed includes each module.
+- [ ] Open Overview in a second tab and verify Finance changes update after a storage event.
+- [ ] Verify empty states when all modules contain no records.
+- [ ] Verify Polish currency formatting and narrow mobile layout.
+
 ## Known prototype limitations
 
 - Planner, Finance, Shopping, Habits, and Family preview data are local to one browser profile; they are not backed up to a server or synchronized across devices.
