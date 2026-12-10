@@ -92,7 +92,11 @@ Baseline requirements:
 
 The shared-expense ledger records who paid an original expense and how the cost is allocated. A payment request is a separate resource representing a participant's request to reimburse another participant. The current repository contains provider-independent request-state helpers only; it does not create checkout sessions, receive webhooks, or move money. Any future provider adapter must run server-side, verify signed webhooks, enforce idempotency, compare immutable amount/currency/recipient data, and keep provider secrets out of client code. A client redirect or self-reported status must never mark a request as paid. See [LIFEHUB_PAY_SPEC.md](./LIFEHUB_PAY_SPEC.md).
 
-## 7. AI safety model
+## 7. Transactional workflows and notifications
+
+Shared writes must commit domain state, audit metadata, and outbox events atomically. External delivery runs after commit through a retryable worker; notification delivery must never determine whether a domain action succeeded. Outbox consumers are idempotent, claim work in bounded batches, and use backoff/dead-letter handling. Notifications are hints, never authorization grants. See [TRANSACTION_OUTBOX_DESIGN.md](./TRANSACTION_OUTBOX_DESIGN.md) for transaction boundaries, race handling, and required integration tests.
+
+## 8. AI safety model
 
 Life AI should not receive unrestricted database or account access.
 
@@ -106,7 +110,7 @@ Life AI should not receive unrestricted database or account access.
 
 AI must never be the only way to access core product features.
 
-## 8. Reliability and operations
+## 9. Reliability and operations
 
 Before public launch:
 - Add automated unit, integration, and end-to-end tests.
@@ -117,7 +121,7 @@ Before public launch:
 - Track performance against agreed budgets.
 - Test keyboard navigation, screen readers, contrast, and reduced motion.
 
-## 9. Decisions still open
+## 10. Decisions still open
 
 The following decisions should be made after a small technical evaluation, not by assumption:
 - Authentication provider and account recovery flow.
