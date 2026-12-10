@@ -205,6 +205,39 @@ CREATE TABLE in_app_notifications (
 );
 CREATE INDEX notifications_inbox ON in_app_notifications(recipient_id, read_at, created_at DESC);
 
+-- Transactional outbox: write these rows in the same transaction as the domain change.
+-- A worker delivers after commit; delivery is at-least-once and must be idempotent.
+CREATE TABLE notification_outbox (
+  id UUID PRIMARY KEY,
+  deduplication_key TEXT NOT NULL UNIQUE,
+  event_type TEXT NOT NULL,
+  aggregate_type TEXT NOT NULL,
+  aggregate_id UUID NOT NULL,
+  recipient_id UUID NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','processing','delivered','dead_letter')),
+  available_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
+  locked_at TIMESTAMPTZ,
+  locked_by TEXT,
+  delivered_at TIMESTAMPTZ,
+  last_error_code TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT notification_outbox_lock_pair CHECK (
+    (locked_at IS NULL AND locked_by IS NULL) OR
+    (locked_at IS NOT NULL AND locked_by IS NOT NULL)
+  ),
+  CONSTRAINT notification_outbox_delivery_state CHECK (
+    (status = 'delivered') = (delivered_at IS NOT NULL)
+  )
+);
+CREATE INDEX notification_outbox_due
+  ON notification_outbox(available_at, created_at)
+  WHERE status IN ('pending','processing');
+CREATE INDEX notification_outbox_by_recipient
+  ON notification_outbox(recipient_id, created_at DESC);
+
 CREATE TABLE audit_events (
   id UUID PRIMARY KEY,
   actor_id UUID REFERENCES app_users(id) ON DELETE SET NULL,
