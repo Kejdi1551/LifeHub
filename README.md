@@ -18,7 +18,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 | Planner | Tasks, calendar, and reminders | Local task prototype |
 | Finance | Budgets, expenses, and savings goals | Planned; sample UI only |
 | Shopping | Reusable lists and purchase planning | Planned; sample UI only |
-| Habits | Routines and progress tracking | Planned; sample UI only |
+| Habits | Routines and progress tracking | Planned; sample UI only |\n| Friends & Shared Events | Friend connections, collaborative calendar events, and shared expense tracking | Planned; specification available |
 | Vault | Organization of important documents | Planned |
 | Life AI | Optional assistant across LifeHub data | Planned; no AI service connected |
 
@@ -37,7 +37,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Web app manifest and install-oriented metadata.
 - GitHub Actions checks for unit tests, production dependency audit, TypeScript validation, and production builds.
 
-The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, live financial integrations, secure document storage, or an AI backend. Finance, shopping, and habit summary cards remain illustrative sample data. Planner backups are manual JSON files; there is no automatic cloud backup.
+The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, friend connections, shared events, live financial integrations, secure document storage, or an AI backend. Finance, shopping, and habit summary cards remain illustrative sample data. Planner backups are manual JSON files; there is no automatic cloud backup.
 
 ## Technology
 
@@ -75,7 +75,7 @@ Pull requests targeting `main` run the unit tests, production dependency audit, 
 
 The current task prototype stores data only in the browser's local storage. Do not use it for passwords, financial credentials, identity documents, or other sensitive information. There is no account system or cloud synchronization yet.
 
-Read [SECURITY.md](./SECURITY.md) for vulnerability reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the proposed technical direction, and [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md) for planned release phases.
+Read [SECURITY.md](./SECURITY.md) for vulnerability reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the proposed technical direction, and [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md) for planned release phases, and [docs/SHARED_EXPERIENCE_SPEC.md](./docs/SHARED_EXPERIENCE_SPEC.md) for the planned Friends, Shared Events, and Shared Expenses module.
 
 ## Roadmap
 
