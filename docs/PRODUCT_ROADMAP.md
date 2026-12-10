@@ -22,6 +22,7 @@ The product should remain valuable without an AI subscription or third-party int
 - [x] Browser-local task persistence
 - [x] Loading, error, and not-found states
 - [x] CI workflow and project documentation
+- [x] Cross-tab Planner updates and refresh of date-based views on return to the app
 - [ ] Lockfile and reproducible dependency installation
 - [ ] Linting, unit tests, and accessibility checks
 
@@ -34,6 +35,7 @@ The product should remain valuable without an AI subscription or third-party int
 - [ ] Task title, notes, due date, time, priority, and status
 - [x] Today and upcoming due-date filters; completed status view
 - [x] Edit, complete, reopen, and delete tasks
+- [x] Confirmation before deleting a task
 - [x] Search and filters (text, status, category, and due date)
 - [ ] Calendar view and timezone-aware dates
 - [ ] Recurring tasks with clear recurrence rules
