@@ -72,7 +72,7 @@ The product should remain valuable without an AI subscription or third-party int
 - [ ] Organizer/participant roles and server-enforced permissions
 - [ ] In-app notifications for social and event activity
 - [ ] Manual shared expenses with exact minor-unit splits
-- [ ] Self-reported payment states with clear audit history
+- [ ] Payment requests with explicit payer action and verified provider settlement (separate provider/compliance gate)
 - [ ] Two-account end-to-end and authorization tests
 
 **Exit gate:** Two independent accounts can collaborate across devices; private data is inaccessible to non-members; access revocation, export, deletion, and abuse controls are verified. No payment processing is implied.
