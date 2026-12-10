@@ -16,8 +16,11 @@
 | Module | Owns | Important boundaries |
 | --- | --- | --- |
 | Identity | Accounts, sessions, recovery, preferences | Authentication is not authorization; every data operation still checks ownership |
+| Social | Friend requests, accepted relationships, blocks, invite links | Relationship visibility is private; rate-limit discovery and invitations |
 | Planner | Tasks, events, reminders | Time zones and recurring schedules need explicit domain rules |
+| Collaboration | Shared events, participants, roles, shared calendar projections | Membership and permissions are checked server-side on every operation |
 | Finance | Accounts, categories, transactions, budgets, goals | Manual entry first; never collect banking credentials directly |
+| Shared Expenses | Event expenses, participant allocations, payment reports | Integer minor units; payment status is self-reported, not a money transfer |
 | Shopping | Lists, items, stores, recurring templates | Lists can be shared only through explicit permissions |
 | Habits | Habit definitions, check-ins, streak calculations | Store check-ins as events; calculate streaks from timezone-aware dates |
 | Vault | Document metadata and secure file references | Private object storage, short-lived signed URLs, strict access checks |
@@ -28,32 +31,31 @@
 
 The current Next.js App Router application is the UI foundation. As the project grows, organize code by domain rather than creating one large page component.
 
-Suggested direction:
+Suggested direction (target structure, not current folders):
 
-```text
-app/
-  (auth)/
-  (workspace)/
-  api/
-components/
-  ui/
-  layout/
-features/
-  planner/
-  finance/
-  shopping/
-  habits/
-  vault/
-  assistant/
-lib/
-  auth/
-  db/
-  validation/
-  security/
-  observability/
-```
-
-This is a target layout, not a claim that all folders or services exist today.
+    app/
+      (auth)/
+      (workspace)/
+      api/
+    components/
+      ui/
+      layout/
+    features/
+      planner/
+      social/
+      shared-events/
+      shared-expenses/
+      finance/
+      shopping/
+      habits/
+      vault/
+      assistant/
+    lib/
+      auth/
+      db/
+      validation/
+      security/
+      observability/
 
 ## 4. Data architecture
 
@@ -67,6 +69,7 @@ Baseline requirements:
 - Store timestamps in UTC and retain the user's IANA timezone for calendar and habit rules.
 - Add audit events for security-sensitive changes.
 - Define retention, export, and deletion behavior before launch.
+- Shared resources use explicit membership records and role-based permissions; never infer access from possession of an identifier.
 
 ## 5. Security and privacy baseline
 
@@ -75,12 +78,14 @@ Baseline requirements:
 - Enforce authorization for every read and write, not just at the UI.
 - Keep secrets in deployment secret storage; never in source control or client bundles.
 - Use secure, HTTP-only, same-site cookies for browser sessions where applicable.
-- Apply rate limits to authentication, AI, upload, and other abuse-prone endpoints.
+- Apply rate limits to authentication, AI, upload, friend discovery, and invitation endpoints.
 - Restrict uploads by type and size; scan files before making them available.
 - Use short-lived signed links for private files.
 - Minimize analytics and avoid logging sensitive content.
 - Provide export and account deletion workflows.
 - Require explicit user confirmation before sending messages, moving money, deleting important data, or taking other consequential actions.
+- For shared events, verify current accepted membership on every request and revoke access immediately when membership ends.
+- Never represent a self-reported expense status as a confirmed bank transfer.
 
 ## 6. AI safety model
 
@@ -117,3 +122,4 @@ The following decisions should be made after a small technical evaluation, not b
 - Hosting and deployment region.
 - Mobile approach: installable PWA first, then assess native needs.
 - AI provider, model routing, data retention, and user consent controls.
+- Whether a regulated payment provider is ever needed; payment processing is not part of the shared-events MVP.
