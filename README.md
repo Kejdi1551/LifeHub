@@ -36,15 +36,15 @@ The current prototype does **not** include accounts, authentication, server-side
 
 ## Technology
 
-- Next.js 14 App Router
-- React 18
+- Next.js 16 App Router
+- React 19
 - TypeScript (strict mode)
 - Lucide icons
 - GitHub Actions
 
 ## Requirements
 
-- Node.js 20 or later
+- Node.js 26 LTS (Node.js 22.13+ is supported)
 - npm
 
 ## Run locally
