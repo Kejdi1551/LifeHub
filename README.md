@@ -17,8 +17,10 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 | Overview | Daily snapshot and priorities | Prototype |
 | Planner | Tasks, calendar, and reminders | Local task prototype |
 | Finance | Manual income and expense tracking, budgets, category summaries | Local-first MVP; no bank integrations |
-| Shopping | Reusable lists and purchase planning | Planned; sample UI only |
-| Habits | Routines and progress tracking | Planned; sample UI only |\n| Friends & Shared Events | Friend connections, collaborative calendar events, and shared expense tracking | Planned; specification available |
+| Shopping | Personal list with quantities, categories, filters, and CSV export | Local-first MVP; no sync |
+| Habits | Routines and progress tracking | Planned; sample UI only |
+| Family | Household chores and shared shopping preview | Local preview; no accounts or sync |
+| Friends & Shared Events | Friend connections, collaborative calendar events, and shared expense tracking | Planned; specification available |
 | Vault | Organization of important documents | Planned |
 | Life AI | Optional assistant across LifeHub data | Planned; no AI service connected |
 
@@ -32,7 +34,9 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Planner search and status, category, and due-date filters (today, next 7 days, and overdue), with overdue task indicators.
 - Planner data validation and browser-local persistence shared with the dashboard overview.
 - Dashboard daily priorities and completion progress are derived from the same Planner task records; no separate demo task list is maintained.
-- Versioned JSON backup export and validated import with replacement confirmation.\n- Provider-independent, unit-tested domain helpers for friend-request state transitions and exact integer-minor-unit expense split validation (not yet connected to accounts or a backend).
+- Versioned JSON backup export and validated import with replacement confirmation.
+- Personal Shopping module with validated local storage, quantities, categories, combined search/filters, purchase tracking, and CSV export.
+- Family local interactive preview for household tasks and shopping; no real invitations, accounts, or synchronization.\n- Provider-independent, unit-tested domain helpers for friend-request state transitions and exact integer-minor-unit expense split validation (not yet connected to accounts or a backend).
 - Loading, error, and not-found route states.
 - Web app manifest and install-oriented metadata.
 - GitHub Actions checks for unit tests, production dependency audit, TypeScript validation, and production builds.
