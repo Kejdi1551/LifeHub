@@ -1,0 +1,119 @@
+# LifeHub — Architecture
+
+**Status:** Proposed target architecture. This document describes the intended direction, not functionality already implemented.
+
+## 1. Architecture principles
+
+- Start as a modular monolith: one deployable application with clear domain boundaries.
+- Keep business rules out of presentation components.
+- Treat every user's data as private and scoped to that user on the server.
+- Prefer explicit, auditable operations over hidden automation.
+- Keep AI optional and behind permission-aware application services.
+- Avoid committing to external providers until requirements, costs, and data-processing terms have been reviewed.
+
+## 2. Logical modules
+
+| Module | Owns | Important boundaries |
+| --- | --- | --- |
+| Identity | Accounts, sessions, recovery, preferences | Authentication is not authorization; every data operation still checks ownership |
+| Planner | Tasks, events, reminders | Time zones and recurring schedules need explicit domain rules |
+| Finance | Accounts, categories, transactions, budgets, goals | Manual entry first; never collect banking credentials directly |
+| Shopping | Lists, items, stores, recurring templates | Lists can be shared only through explicit permissions |
+| Habits | Habit definitions, check-ins, streak calculations | Store check-ins as events; calculate streaks from timezone-aware dates |
+| Vault | Document metadata and secure file references | Private object storage, short-lived signed URLs, strict access checks |
+| AI | User-authorized context and tool orchestration | Least privilege, explicit confirmation for consequential actions, auditable tool calls |
+| Notifications | In-app and optional external delivery | User preferences, quiet hours, deduplication, and delivery status |
+
+## 3. Application structure
+
+The current Next.js App Router application is the UI foundation. As the project grows, organize code by domain rather than creating one large page component.
+
+Suggested direction:
+
+```text
+app/
+  (auth)/
+  (workspace)/
+  api/
+components/
+  ui/
+  layout/
+features/
+  planner/
+  finance/
+  shopping/
+  habits/
+  vault/
+  assistant/
+lib/
+  auth/
+  db/
+  validation/
+  security/
+  observability/
+```
+
+This is a target layout, not a claim that all folders or services exist today.
+
+## 4. Data architecture
+
+The production system needs a persistent database and migrations. The provider is intentionally undecided.
+
+Baseline requirements:
+- Every user-owned row has an owner identifier.
+- Authorization is enforced on the server and, where supported, at the database policy layer.
+- Foreign keys and unique constraints enforce important invariants.
+- Monetary values use integer minor units or an exact decimal representation, never binary floating point.
+- Store timestamps in UTC and retain the user's IANA timezone for calendar and habit rules.
+- Add audit events for security-sensitive changes.
+- Define retention, export, and deletion behavior before launch.
+
+## 5. Security and privacy baseline
+
+- Use a maintained authentication solution; never implement password storage casually.
+- Validate all untrusted input at the server boundary.
+- Enforce authorization for every read and write, not just at the UI.
+- Keep secrets in deployment secret storage; never in source control or client bundles.
+- Use secure, HTTP-only, same-site cookies for browser sessions where applicable.
+- Apply rate limits to authentication, AI, upload, and other abuse-prone endpoints.
+- Restrict uploads by type and size; scan files before making them available.
+- Use short-lived signed links for private files.
+- Minimize analytics and avoid logging sensitive content.
+- Provide export and account deletion workflows.
+- Require explicit user confirmation before sending messages, moving money, deleting important data, or taking other consequential actions.
+
+## 6. AI safety model
+
+Life AI should not receive unrestricted database or account access.
+
+1. The user asks for a task.
+2. The application determines which data scopes are relevant.
+3. The assistant receives only the minimum permitted context.
+4. Read-only tools are preferred.
+5. Write actions are previewed and require confirmation when consequential.
+6. Every tool call is checked against the signed-in user's permissions.
+7. The result and relevant audit metadata are recorded without unnecessarily storing sensitive prompts.
+
+AI must never be the only way to access core product features.
+
+## 7. Reliability and operations
+
+Before public launch:
+- Add automated unit, integration, and end-to-end tests.
+- Add structured server-side logs and error monitoring.
+- Define backup frequency and test restoration.
+- Add health checks and uptime monitoring.
+- Document incident response and vulnerability handling.
+- Track performance against agreed budgets.
+- Test keyboard navigation, screen readers, contrast, and reduced motion.
+
+## 8. Decisions still open
+
+The following decisions should be made after a small technical evaluation, not by assumption:
+- Authentication provider and account recovery flow.
+- Database and migration tooling.
+- Private file storage provider.
+- Email and push notification delivery.
+- Hosting and deployment region.
+- Mobile approach: installable PWA first, then assess native needs.
+- AI provider, model routing, data retention, and user consent controls.
