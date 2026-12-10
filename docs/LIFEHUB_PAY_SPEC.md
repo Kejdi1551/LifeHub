@@ -54,6 +54,10 @@ Transitions are server-controlled. A user can never mark a request as paid by ta
 - Show a clear receipt/reference and a support/dispute path.
 - Do not expose private financial details in push-notification previews.
 
+## Event ledger summary rules
+
+The domain helper groups requests by currency so PLN and EUR are never added together. It exposes separate totals for requested, checkout-pending, processing, paid, failed, cancelled, refunded and expired requests. The open balance includes only requested, checkout-pending and processing amounts; failed and expired amounts are surfaced separately for follow-up. A fully refunded request contributes zero net settlement. Partial refunds require separate immutable refund records and are not inferred from a request status.
+
 ## Product UX requirements
 
 - Request screen: who is asking, what for, event, amount, currency, breakdown, status, due date, and **Pay now**.
