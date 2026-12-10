@@ -59,7 +59,25 @@ The product should remain valuable without an AI subscription or third-party int
 
 **Exit gate:** Security review of authentication, authorization, privacy, and recovery.
 
-## Phase 3 — Everyday life modules
+## Phase 3 — Friends and collaboration
+
+**Goal:** Let users safely plan together and keep shared events synchronized.
+
+- [ ] Evaluate and select authentication, database, and deployment providers
+- [ ] Public usernames with private profile fields
+- [ ] Friend search, requests, accept/decline, remove, block, and unblock
+- [ ] Invitation rate limits, revocable links, and abuse controls
+- [ ] Shared event creation, invitation, acceptance, editing, cancellation, and leaving
+- [ ] Shared calendar views based on accepted event membership
+- [ ] Organizer/participant roles and server-enforced permissions
+- [ ] In-app notifications for social and event activity
+- [ ] Manual shared expenses with exact minor-unit splits
+- [ ] Self-reported payment states with clear audit history
+- [ ] Two-account end-to-end and authorization tests
+
+**Exit gate:** Two independent accounts can collaborate across devices; private data is inaccessible to non-members; access revocation, export, deletion, and abuse controls are verified. No payment processing is implied.
+
+## Phase 4 — Everyday life modules
 
 **Goal:** Add coherent, connected tools rather than disconnected mini-apps.
 
@@ -71,7 +89,7 @@ The product should remain valuable without an AI subscription or third-party int
 
 **Exit gate:** Each module has clear data ownership, useful empty states, validation, and automated tests.
 
-## Phase 4 — Documents and Life AI
+## Phase 5 — Documents and Life AI
 
 **Goal:** Add advanced features without compromising user trust.
 
@@ -84,7 +102,7 @@ The product should remain valuable without an AI subscription or third-party int
 
 **Exit gate:** Threat model, privacy review, permission tests, and clear user consent.
 
-## Phase 5 — Public launch
+## Phase 6 — Public launch
 
 - [ ] Cross-browser and mobile-device testing
 - [ ] Accessibility audit
