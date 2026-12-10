@@ -30,11 +30,12 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Due dates, priorities, and categories for planner tasks.
 - Planner search and status filters, with overdue task indicators.
 - Planner data validation and browser-local persistence.
+- Versioned JSON backup export and validated import with replacement confirmation.
 - Loading, error, and not-found route states.
 - Web app manifest and install-oriented metadata.
 - GitHub Actions checks for unit tests, production dependency audit, TypeScript validation, and production builds.
 
-The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, live financial integrations, secure document storage, or an AI backend.
+The current prototype does **not** include accounts, authentication, server-side storage, multi-device synchronization, live financial integrations, secure document storage, or an AI backend. Planner backups are manual JSON files; there is no automatic cloud backup.
 
 ## Technology
 
