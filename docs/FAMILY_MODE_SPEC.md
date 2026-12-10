@@ -19,7 +19,8 @@ A private shared household space where up to four individual accounts coordinate
 - **Member:** view shared family content, complete assigned tasks, add shopping items, and check off unassigned items or items assigned to them.
 - Parent role is an application permission, not a claim about legal guardianship. Role changes require an explicit owner action and audit record.
 - Initial release cap: four accepted accounts total, including the creator. Capacity must be enforced transactionally in the database, not just in the UI.
-- Members can leave; the owner must transfer ownership or archive the family before leaving. Removed members lose access immediately.\n- Invitations expire after seven days; expired invitations grant no access and require a fresh invitation.
+- Members can leave; the owner must transfer ownership or archive the family before leaving. Removed members lose access immediately.
+- Invitations expire after seven days; expired invitations grant no access and require a fresh invitation.
 
 ## Data ownership and privacy
 - Personal tasks remain private unless explicitly shared into the family space.
