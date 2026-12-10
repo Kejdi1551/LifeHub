@@ -55,6 +55,18 @@ This checklist complements the automated CI workflow. It is intended for a real 
 - Automated CI currently runs unit tests, a production dependency audit, TypeScript validation, and a production build. It does not replace this manual browser/device checklist.
 
 
+## Shared-event membership security (when backend is connected)
+
+- [ ] Create an event with Account A and invite Accounts B and C.
+- [ ] Confirm B and C cannot access the event before accepting.
+- [ ] Accept as B; confirm B can access the event while C cannot.
+- [ ] Remove B as organizer; confirm B loses access on the next authorized read.
+- [ ] Have B leave an event; confirm B loses access while the event and expense history remain intact.
+- [ ] Confirm an unrelated account cannot access the event by guessing its ID.
+- [ ] Transfer organizer to an accepted participant; confirm the former organizer retains only participant access if still accepted.
+- [ ] Repeat membership changes concurrently and confirm database transactions preserve one canonical membership state.
+- [ ] Confirm database RLS/server authorization independently enforces every check; client-side helpers are not the security boundary.
+
 ## Calendar views
 
 - [ ] Switch between List and Calendar without losing task data or filters.
