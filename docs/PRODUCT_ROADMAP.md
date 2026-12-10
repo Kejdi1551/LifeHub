@@ -88,7 +88,8 @@ The product should remain valuable without an AI subscription or third-party int
 **Goal:** A private household workspace for up to four separate accounts.
 
 - [x] Define family roles, invitation lifecycle, four-member capacity, chores, and assigned shopping items
-- [x] Add provider-neutral domain helpers and unit tests for family access, task completion, shopping assignments, invite expiry, member removal, and archive\n- [x] Add provider-neutral PostgreSQL table proposal for family spaces, memberships, invitations, tasks, and shopping lists
+- [x] Add provider-neutral domain helpers and unit tests for family access, task completion, shopping assignments, invite expiry, member removal, and archive
+- [x] Add provider-neutral PostgreSQL table proposal for family spaces, memberships, invitations, tasks, and shopping lists
 - [x] Family dashboard local prototype UI with interactive chores and shopping lists
 - [ ] Integrate family spaces with authenticated accounts and persistent membership
 - [ ] Transaction-safe seat limits, role changes, ownership transfer, and member removal
@@ -101,7 +102,9 @@ The product should remain valuable without an AI subscription or third-party int
 
 **Goal:** Add coherent, connected tools rather than disconnected mini-apps.
 
-- [x] Personal Shopping local-first MVP: item quantities, categories, search/status filters, purchase tracking, CSV export, and validated browser storage\n- [ ] Reusable shopping templates and multiple named lists\n- [ ] Connect personal Shopping and Family shopping through explicit list ownership and family membership
+- [x] Personal Shopping local-first MVP: item quantities, categories, search/status filters, purchase tracking, CSV export, and validated browser storage
+- [ ] Reusable shopping templates and multiple named lists
+- [ ] Connect personal Shopping and Family shopping through explicit list ownership and family membership
 - [ ] Habit definitions, check-ins, history, and timezone-aware streaks
 - [x] Manual income and expense tracking (local-first Finance MVP: transactions, monthly budget, category breakdown, CSV export)
 - [ ] Savings goals and extended financial summaries
