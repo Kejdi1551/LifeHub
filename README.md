@@ -28,7 +28,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Sidebar navigation between product areas.
 - Planner task creation, editing, completion, reopening, and deletion.
 - Due dates, priorities, and categories for planner tasks.
-- Planner search and status filters, with overdue task indicators.
+- Planner search and status, category, and due-date filters (today, next 7 days, and overdue), with overdue task indicators.
 - Planner data validation and browser-local persistence.
 - Versioned JSON backup export and validated import with replacement confirmation.
 - Loading, error, and not-found route states.
@@ -120,4 +120,4 @@ MIT. See [LICENSE](./LICENSE).
 
 ## Current implementation status
 
-The active development branch includes an initial Planner route with task creation, editing, completion, reopening, deletion, due dates, priorities, categories, search, and status filters. Planner data is stored locally in the current browser and is not yet synchronized across devices or accounts. The dashboard's finance, shopping, and habit summaries remain illustrative previews until their dedicated modules are implemented.
+The active development branch includes an initial Planner route with task creation, editing, completion, reopening, deletion, due dates, priorities, categories, search, status filters, and quick due-date views for today, the next seven days, and overdue tasks. Planner data is stored locally in the current browser and is not yet synchronized across devices or accounts. The dashboard's finance, shopping, and habit summaries remain illustrative previews until their dedicated modules are implemented.
