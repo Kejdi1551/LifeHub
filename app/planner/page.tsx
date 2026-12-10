@@ -107,8 +107,10 @@ export default function PlannerPage() {
     const link = document.createElement("a");
     link.href = url;
     link.download = `lifehub-planner-${localDate()}.json`;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function importBackup(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
