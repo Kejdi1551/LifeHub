@@ -247,9 +247,9 @@ export default function PlannerPage() {
       <div className="planner-metrics"><span><b>{openTasks}</b> open</span><span className={overdue ? "has-overdue" : ""}><b>{overdue}</b> overdue</span><span><b>{completed}</b> completed</span></div>
       <section className="planner-list-panel">
         <div className="planner-toolbar"><div className="planner-filters">{(["All", "Open", "Completed"] as FilterKey[]).map((item) => <button key={item} className={filter === item ? "selected" : ""} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}<span>{item === "All" ? tasks.length : item === "Open" ? openTasks : completed}</span></button>)}</div><div className="planner-list-tools"><label className="planner-category-filter"><Filter size={14}/><select aria-label="Filter by category" value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}><option value="All">All categories</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label className="planner-search"><Search size={15}/><input aria-label="Find a task" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a task..."/></label></div></div>
-        <nav className="planner-date-filters" aria-label="Filter tasks by due date">
+        {plannerView === "List" && <nav className="planner-date-filters" aria-label="Filter tasks by due date">
           {(["Any date", "Today", "Next 7 days", "Overdue"] as DateFilterKey[]).map((item) => <button key={item} type="button" className={dateFilter === item ? "selected" : ""} aria-pressed={dateFilter === item} onClick={() => setDateFilter(item)}>{item}<span>{dateFilterCounts[item]}</span></button>)}
-        </nav>
+        </nav>}
         <div className="planner-view-switch" aria-label="Planner display">
           <div className="planner-view-tabs">
             <button type="button" className={plannerView === "List" ? "selected" : ""} aria-pressed={plannerView === "List"} onClick={() => setPlannerView("List")}><List size={14}/> List</button>
@@ -257,7 +257,7 @@ export default function PlannerPage() {
           </div>
           {plannerView === "Calendar" && <div className="planner-calendar-controls">
             <div className="planner-calendar-nav"><button type="button" onClick={() => moveCalendar(-1)} aria-label="Previous period"><ChevronLeft size={16}/></button><strong>{calendarHeading}</strong><button type="button" onClick={() => moveCalendar(1)} aria-label="Next period"><ChevronRight size={16}/></button></div>
-            <div className="planner-view-tabs planner-calendar-modes">{(["Month", "Week", "Day"] as CalendarView[]).map((item) => <button type="button" key={item} className={calendarView === item ? "selected" : ""} aria-pressed={calendarView === item} onClick={() => setCalendarView(item)}>{item}</button>)}</div>
+            <div className="planner-view-tabs planner-calendar-modes">{(["Month", "Week", "Day"] as CalendarView[]).map((item) => <button type="button" key={item} className={calendarView === item ? "selected" : ""} aria-pressed={calendarView === item} onClick={() => {setCalendarView(item); setCalendarAnchor(selectedDate);}}>{item}</button>)}</div>
             <button type="button" className="planner-today-button" onClick={() => {setCalendarAnchor(today); setSelectedDate(today);}}>Today</button>
           </div>}
         </div>
@@ -268,7 +268,7 @@ export default function PlannerPage() {
               const dayTasks = calendarTasks.filter((task) => task.dueDate === date);
               const inCurrentMonth = date.slice(0, 7) === calendarAnchor.slice(0, 7);
               return <article key={date} className={`planner-calendar-cell ${inCurrentMonth ? "" : "outside-month"} ${date === today ? "is-today" : ""} ${date === selectedDate ? "is-selected" : ""}`}>
-                <button type="button" className="planner-calendar-date" aria-pressed={date === selectedDate} onClick={() => setSelectedDate(date)}>
+                <button type="button" className="planner-calendar-date" aria-pressed={date === selectedDate} onClick={() => {setSelectedDate(date); setCalendarAnchor(date);}}>
                   <span>{Number(date.slice(8, 10))}</span>{date === today && <i>Today</i>}
                 </button>
                 <div className="planner-calendar-events">
