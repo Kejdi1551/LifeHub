@@ -127,3 +127,8 @@ MIT. See [LICENSE](./LICENSE).
 ## Current implementation status
 
 The active development branch includes an initial Planner route with task creation, editing, completion, reopening, deletion, due dates, priorities, categories, search, status filters, and quick due-date views for today, the next seven days, and overdue tasks. Planner data is stored locally in the current browser and is not yet synchronized across devices or accounts. The dashboard's finance, shopping, and habit summaries remain illustrative previews until their dedicated modules are implemented.
+
+
+## Family collaboration
+
+- [LifeHub Family specification](./docs/FAMILY_MODE_SPEC.md) — private household spaces for up to four accounts, assigned chores, and shared shopping.
