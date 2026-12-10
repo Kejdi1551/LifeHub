@@ -6,7 +6,7 @@ import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check,
   CheckCircle2, ChevronDown, CircleHelp, Command, LayoutDashboard,
   Plus, Search, Settings2, ShoppingBag, Sparkles, Target, Wallet,
-  X, Menu, MoreHorizontal, Clock3
+  Menu, MoreHorizontal, Clock3
 } from "lucide-react";
 
 type Task = { id: string; title: string; dueDate: string; priority: "Low" | "Medium" | "High"; category: string; done: boolean; createdAt: number };
@@ -39,7 +39,7 @@ export default function Home() {
         setTasks(sanitizeStoredTasks(parsed) as Task[]);
       }
     } catch {
-      // If browser storage is unavailable or malformed, keep the safe starter tasks.
+      // If browser storage is unavailable or malformed, keep an empty local view.
     } finally {
       setTasksReady(true);
     }
@@ -54,8 +54,9 @@ export default function Home() {
     }
   }, [tasks, tasksReady]);
 
-  const completed = tasks.filter((task) => task.done).length;
-  const progress = useMemo(() => Math.round((completed / Math.max(tasks.length, 1)) * 100), [completed, tasks.length]);
+  const todayTasks = useMemo(() => tasks.filter((task) => task.dueDate === localDate()), [tasks]);
+  const completed = todayTasks.filter((task) => task.done).length;
+  const progress = useMemo(() => Math.round((completed / Math.max(todayTasks.length, 1)) * 100), [completed, todayTasks.length]);
 
   return (
     <main className="app-shell">
@@ -98,12 +99,12 @@ export default function Home() {
           <div className="section-heading"><div><h3>Your overview</h3><p>A clear view of what matters right now.</p></div><button className="text-button">Last 7 days <ChevronDown size={14} /></button></div>
           <div className="stats-grid">
             <article className="stat-card"><div className="stat-top"><span>Monthly budget</span><span className="stat-icon green"><Wallet size={17} /></span></div><div className="stat-value">€2,450<span className="stat-unit">.00</span></div><div className="stat-foot"><span className="trend positive"><ArrowUpRight size={13} /> 8.2%</span><span>vs. last month</span></div><div className="budget-track"><i /></div><div className="stat-caption">€1,620 spent <span>·</span> €830 remaining</div></article>
-            <article className="stat-card"><div className="stat-top"><span>Tasks completed</span><span className="stat-icon purple"><CheckCircle2 size={17} /></span></div><div className="stat-value">{completed}<span className="stat-unit">/{tasks.length}</span></div><div className="stat-foot"><span className="trend positive"><ArrowUpRight size={13} /> {progress}%</span><span>of today’s tasks</span></div><div className="mini-bars"><i /><i /><i /><i /><i /><i /><i /></div><div className="stat-caption">Keep your momentum going.</div></article>
+            <article className="stat-card"><div className="stat-top"><span>Tasks completed</span><span className="stat-icon purple"><CheckCircle2 size={17} /></span></div><div className="stat-value">{completed}<span className="stat-unit">/{todayTasks.length}</span></div><div className="stat-foot"><span className="trend positive"><ArrowUpRight size={13} /> {progress}%</span><span>of today’s tasks</span></div><div className="mini-bars"><i /><i /><i /><i /><i /><i /><i /></div><div className="stat-caption">Keep your momentum going.</div></article>
             <article className="stat-card"><div className="stat-top"><span>Shopping list</span><span className="stat-icon orange"><ShoppingBag size={17} /></span></div><div className="stat-value">4<span className="stat-unit"> items</span></div><div className="stat-foot"><span className="trend neutral">Ready when you are</span></div><div className="shopping-preview"><span>Avocados</span><span>Oat milk</span><span>+2 more</span></div><div className="stat-caption">Your next shop, made simple.</div></article>
           </div>
 
           <div className="lower-grid">
-            <section className="panel tasks-panel"><div className="panel-heading"><div><h3>Today’s priorities</h3><p>{completed} of {tasks.length} completed</p></div><button className="add-button" onClick={() => window.location.assign("/planner")}><Plus size={16} /> Add task</button></div><div className="task-progress"><span style={{ width: `${progress}%` }} /></div><div className="task-list">{tasks.filter((task) => task.dueDate === localDate()).length ? tasks.filter((task) => task.dueDate === localDate()).map((task) => <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}><span className="task-check" aria-hidden="true">{task.done && <Check size={13} />}</span><span className="task-title">{task.title}</span><span className="task-tag">{task.category}</span><span className="task-time"><Clock3 size={13} />{formatDate(task.dueDate)}</span></div>) : <p className="state-description">No tasks scheduled for today. Add one in your Planner.</p>}</div><button className="view-all" onClick={() => setActive("Planner")}>Open planner <ArrowUpRight size={14} /></button></section>
+            <section className="panel tasks-panel"><div className="panel-heading"><div><h3>Today’s priorities</h3><p>{completed} of {todayTasks.length} completed</p></div><button className="add-button" onClick={() => window.location.assign("/planner")}><Plus size={16} /> Add task</button></div><div className="task-progress"><span style={{ width: `${progress}%` }} /></div><div className="task-list">{todayTasks.length ? todayTasks.map((task) => <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}><span className="task-check" aria-hidden="true">{task.done && <Check size={13} />}</span><span className="task-title">{task.title}</span><span className="task-tag">{task.category}</span><span className="task-time"><Clock3 size={13} />{formatDate(task.dueDate)}</span></div>) : <p className="state-description">No tasks scheduled for today. Add one in your Planner.</p>}</div><button className="view-all" onClick={() => window.location.assign("/planner")}>Open planner <ArrowUpRight size={14} /></button></section>
             <section className="panel focus-panel"><div className="panel-heading"><div><h3>Your focus</h3><p>Small steps add up.</p></div><button className="subtle-icon" aria-label="More focus options"><MoreHorizontal size={19} /></button></div><div className="focus-content"><div className="focus-ring"><div><Target size={22} /><b>2<span>/3</span></b><small>habits today</small></div></div><div className="focus-text"><b>You’re building consistency.</b><p>You’ve checked in on 2 of your 3 daily habits. One more to go.</p><button onClick={() => setActive("Habits")}>View habits <ArrowUpRight size={14} /></button></div></div><div className="focus-footer"><span><span className="streak-dot" /> 4-day streak</span><span>Personal growth</span></div></section>
           </div>
           <footer className="footer"><span>© 2026 LifeHub</span><span>Made for a more intentional everyday.</span><span className="footer-status"><i /> Prototype preview · Sample data</span></footer>
