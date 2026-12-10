@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check,
@@ -29,8 +29,29 @@ export default function Home() {
   const [active, setActive] = useState("Overview");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [mobileNav, setMobileNav] = useState(false);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const [tasksReady, setTasksReady] = useState(false);
   const [today, setToday] = useState(localDate);
+
+  useEffect(() => {
+    if (!mobileNav) return;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const firstNavItem = document.querySelector<HTMLElement>(".sidebar .brand");
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    firstNavItem?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileNav(false);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      mobileMenuButtonRef.current?.focus();
+      if (!mobileMenuButtonRef.current?.isConnected) previouslyFocused?.focus();
+    };
+  }, [mobileNav]);
 
   useEffect(() => {
     const refreshToday = () => setToday(localDate());
@@ -85,8 +106,8 @@ export default function Home() {
 
   return (
     <main className="app-shell">
-      <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
-        <a className="brand" href="#" onClick={() => setActive("Overview")}>
+      <aside id="main-navigation" className={`sidebar ${mobileNav ? "sidebar-open" : ""}`} role={mobileNav ? "dialog" : undefined} aria-modal={mobileNav ? true : undefined} aria-label="Main navigation">
+        <a className="brand" href="/" onClick={() => { setActive("Overview"); setMobileNav(false); }}>
           <span className="brand-mark"><Command size={19} strokeWidth={2.4} /></span>
           <span>life<span className="brand-light">hub</span><i>.</i></span>
         </a>
@@ -108,10 +129,10 @@ export default function Home() {
         </div>
       </aside>
 
-      {mobileNav && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
+      {mobileNav && <button className="mobile-scrim" type="button" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
       <section className="main-area">
         <header className="topbar">
-          <button className="icon-button mobile-menu" aria-label="Open menu" onClick={() => setMobileNav(true)}><Menu size={20} /></button>
+          <button ref={mobileMenuButtonRef} className="icon-button mobile-menu" type="button" aria-label="Open menu" aria-controls="main-navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20} /></button>
           <div className="breadcrumbs">Workspace <span>/</span> <b>{active}</b></div>
           <div className="top-actions"><button className="search-trigger" type="button" disabled title="Search is coming soon"><Search size={16} /><span>Search anything</span><kbd>⌘ K</kbd></button><button className="icon-button notification" type="button" disabled aria-label="Notifications (coming soon)"><Bell size={18} /><i /></button><div className="top-avatar">K</div></div>
         </header>
