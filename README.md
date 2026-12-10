@@ -24,6 +24,10 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 | Vault | Organization of important documents | Planned |
 | Life AI | Optional assistant across LifeHub data | Planned; no AI service connected |
 
+## Backend preparation
+
+- Safe Supabase public-configuration validation and empty environment template are prepared; no provider project, authentication session, database connection, or cloud sync is active yet. See [Backend bootstrap](./docs/BACKEND_BOOTSTRAP.md) and [ADR-001](./docs/ADR-001-AUTH-DATABASE.md).
+
 ## Current functionality
 
 - Responsive premium dark-mode dashboard for desktop and mobile.
