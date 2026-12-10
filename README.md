@@ -111,6 +111,10 @@ Read [SECURITY.md](./SECURITY.md) for vulnerability reporting, [CONTRIBUTING.md]
 5. **Modular architecture** — each life area should work independently and connect through clear interfaces.
 6. **Useful without AI** — core planning should remain dependable even when AI is unavailable.
 
+## Quality assurance
+
+The automated CI checks and a practical browser/device test plan are documented in [docs/MANUAL_QA.md](./docs/MANUAL_QA.md). Manual testing is still required for real keyboard, screen-reader, mobile, and cross-tab behavior.
+
 ## Contributing
 
 Issues and focused pull requests are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before submitting changes.
