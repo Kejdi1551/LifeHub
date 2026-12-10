@@ -20,7 +20,8 @@
 | Planner | Tasks, events, reminders | Time zones and recurring schedules need explicit domain rules |
 | Collaboration | Shared events, participants, roles, shared calendar projections | Membership and permissions are checked server-side on every operation |
 | Finance | Accounts, categories, transactions, budgets, goals | Manual entry first; never collect banking credentials directly |
-| Shared Expenses | Event expenses, participant allocations, payment reports | Integer minor units; payment status is self-reported, not a money transfer |
+| Shared Expenses | Event expenses, participant allocations, event ledger | Integer minor units; expense allocation is separate from settlement |
+| Payment Requests (future) | Explicit requests, provider checkout references, verified settlement state | No custody of funds; provider webhooks are authoritative; no card credentials stored |
 | Shopping | Lists, items, stores, recurring templates | Lists can be shared only through explicit permissions |
 | Habits | Habit definitions, check-ins, streak calculations | Store check-ins as events; calculate streaks from timezone-aware dates |
 | Vault | Document metadata and secure file references | Private object storage, short-lived signed URLs, strict access checks |
@@ -87,7 +88,11 @@ Baseline requirements:
 - For shared events, verify current accepted membership on every request and revoke access immediately when membership ends.
 - Never represent a self-reported expense status as a confirmed bank transfer.
 
-## 6. AI safety model
+## 6. Payment boundary
+
+The shared-expense ledger records who paid an original expense and how the cost is allocated. A payment request is a separate resource representing a participant's request to reimburse another participant. The current repository contains provider-independent request-state helpers only; it does not create checkout sessions, receive webhooks, or move money. Any future provider adapter must run server-side, verify signed webhooks, enforce idempotency, compare immutable amount/currency/recipient data, and keep provider secrets out of client code. A client redirect or self-reported status must never mark a request as paid. See [LIFEHUB_PAY_SPEC.md](./LIFEHUB_PAY_SPEC.md).
+
+## 7. AI safety model
 
 Life AI should not receive unrestricted database or account access.
 
@@ -101,7 +106,7 @@ Life AI should not receive unrestricted database or account access.
 
 AI must never be the only way to access core product features.
 
-## 7. Reliability and operations
+## 8. Reliability and operations
 
 Before public launch:
 - Add automated unit, integration, and end-to-end tests.
@@ -112,7 +117,7 @@ Before public launch:
 - Track performance against agreed budgets.
 - Test keyboard navigation, screen readers, contrast, and reduced motion.
 
-## 8. Decisions still open
+## 9. Decisions still open
 
 The following decisions should be made after a small technical evaluation, not by assumption:
 - Authentication provider and account recovery flow.
