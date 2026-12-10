@@ -17,6 +17,7 @@
 1. Keep `.env.local` in the project root and ensure it contains only:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `NEXT_PUBLIC_SITE_URL` (optional for local development; set to the exact HTTPS application origin when deploying, without a trailing path)
 2. Never paste or commit a service-role key, database password, JWT signing secret, or SMTP credential.
 3. Restart the Next.js dev server after changing environment variables.
 4. In Supabase Authentication URL Configuration, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the allowed redirect URLs. Add the exact production callback URL only when a production domain exists.
