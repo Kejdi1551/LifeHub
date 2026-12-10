@@ -110,7 +110,11 @@ Start with in-app notifications for friend requests, accepted requests, event in
 - Participant-level share and self-reported payment states.
 - Audit history and tests for unauthorized access and rounding.
 
-## 8. Required quality gates
+## 8. Payment requests (future, separate release)
+
+Shared expense tracking and actual money movement are separate capabilities. The first release may record who paid and who owes what, but must not claim a bank settlement from a self-reported status. A later payment-request flow is specified in [LIFEHUB_PAY_SPEC.md](./LIFEHUB_PAY_SPEC.md): a payer explicitly starts checkout, the provider processes the payment, and only a verified server-side provider webhook can mark it paid. No card/bank credentials are stored by LifeHub. A pooled wallet or split-payout marketplace is explicitly out of scope until provider eligibility, onboarding/KYC, legal, compliance, refunds, disputes and payout responsibilities are reviewed.
+
+## 9. Required quality gates
 
 - Unit tests for domain rules, date/time handling, money allocation, and state transitions.
 - Integration tests for every authorization boundary and concurrent invitation behavior.
@@ -120,6 +124,6 @@ Start with in-app notifications for friend requests, accepted requests, event in
 - Explicit empty, loading, error, pending, accepted, and revoked states.
 - No seeded sample friends or fake payment statuses presented as real user data.
 
-## 9. Decisions deliberately left open
+## 10. Decisions deliberately left open
 
 Authentication provider, database host, deployment region, email/push provider, and any payment provider remain undecided. Compare pricing, data-processing terms, regional availability, export/deletion support, and security model before choosing. Do not introduce payment integration as part of the initial collaboration MVP.
