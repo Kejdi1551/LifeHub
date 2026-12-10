@@ -319,3 +319,6 @@
 .auth-footer{border-top:1px solid #29342d;margin-top:23px;padding-top:18px;text-align:center;color:#8e9b92;font-size:11px}
 .auth-privacy{text-align:center;color:#657269;font-size:9px;line-height:1.5;margin:23px 0 0}
 @media(max-width:480px){.auth-card{padding:27px 22px}.auth-card h1{font-size:26px}}
+
+.profile-signout{border:1px solid #344238;border-radius:6px;background:#17211b;color:#a6e5bb;padding:7px 9px;font-size:10px}.profile-signout:hover{background:#203126}
+.profile-row{width:100%;text-align:left}
