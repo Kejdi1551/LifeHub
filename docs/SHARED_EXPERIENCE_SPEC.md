@@ -43,7 +43,7 @@ Do not expose email addresses or phone numbers in search results. Rate-limit sea
 | View event and participants | Yes | Yes, while accepted |
 | Edit event details | Yes | Only if explicitly granted |
 | Invite/remove participants | Yes | No |
-| Leave event | Yes, with transfer/cancel flow | Yes |
+| Leave event | Yes, after transferring ownership to an accepted participant or cancelling the event | Yes |
 | Add expense | Yes | If enabled by organizer |
 | Edit own expense | Yes | Yes, own expense only |
 | Confirm a payment report | Payer / authorized organizer | Can mark own share as paid |
@@ -99,6 +99,7 @@ Start with in-app notifications for friend requests, accepted requests, event in
 - Duplicate/concurrent request handling and privacy tests.
 
 ### Release C — Shared events
+- Organizer departure must be explicit: transfer ownership to an accepted participant or cancel the event; never leave a scheduled event without an accountable organizer.
 - Create, invite, accept/decline, update, cancel, leave, and remove participants.
 - Shared calendar queries scoped to accepted membership.
 - Role/permission checks and in-app notifications.
