@@ -101,13 +101,13 @@ The product should remain valuable without an AI subscription or third-party int
 
 **Goal:** Add coherent, connected tools rather than disconnected mini-apps.
 
-- [ ] Shopping lists, item quantities, categories, and reusable templates
+- [x] Personal Shopping local-first MVP: item quantities, categories, search/status filters, purchase tracking, CSV export, and validated browser storage\n- [ ] Reusable shopping templates and multiple named lists\n- [ ] Connect personal Shopping and Family shopping through explicit list ownership and family membership
 - [ ] Habit definitions, check-ins, history, and timezone-aware streaks
 - [x] Manual income and expense tracking (local-first Finance MVP: transactions, monthly budget, category breakdown, CSV export)
 - [ ] Savings goals and extended financial summaries
 - [ ] Cross-module overview with real user data
 
-**Exit gate:** Each module has clear data ownership, useful empty states, validation, and automated tests.
+**Exit gate:** Each module has clear data ownership, useful empty states, validation, and automated tests. Shopping currently remains personal and device-local; Family shopping remains a separate local preview until authenticated family membership is implemented.
 
 ## Phase 5 — Documents and Life AI
 
