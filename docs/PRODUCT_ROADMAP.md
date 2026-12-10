@@ -83,6 +83,20 @@ The product should remain valuable without an AI subscription or third-party int
 
 **Exit gate:** Two independent accounts can collaborate across devices; private data is inaccessible to non-members; access revocation, export, deletion, and abuse controls are verified. No payment processing is implied.
 
+## Phase 3B — LifeHub Family
+
+**Goal:** A private household workspace for up to four separate accounts.
+
+- [x] Define family roles, invitation lifecycle, four-member capacity, chores, and assigned shopping items
+- [x] Add provider-neutral domain helpers and unit tests for family access, task completion, and shopping assignments
+- [ ] Family dashboard and local prototype UI
+- [ ] Integrate family spaces with authenticated accounts and persistent membership
+- [ ] Transaction-safe seat limits, role changes, ownership transfer, and member removal
+- [ ] Shared task/list notifications, audit history, and cross-device synchronization
+- [ ] Two-to-four-account privacy, abuse, and concurrency tests
+
+**Exit gate:** Four independent accounts can safely share a household space; outsiders and removed members cannot read or change family data.
+
 ## Phase 4 — Everyday life modules
 
 **Goal:** Add coherent, connected tools rather than disconnected mini-apps.
