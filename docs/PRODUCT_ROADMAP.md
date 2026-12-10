@@ -33,8 +33,8 @@ The product should remain valuable without an AI subscription or third-party int
 
 - [ ] Task title, notes, due date, time, priority, and status
 - [ ] Today, upcoming, and completed views
-- [ ] Edit, complete, reopen, and delete tasks
-- [ ] Search and filters
+- [x] Edit, complete, reopen, and delete tasks
+- [x] Search and filters (text, status, and category)
 - [ ] Calendar view and timezone-aware dates
 - [ ] Recurring tasks with clear recurrence rules
 - [ ] Reminders with user-controlled preferences
