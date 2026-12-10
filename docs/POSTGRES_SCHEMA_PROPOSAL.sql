@@ -330,13 +330,15 @@ CREATE TABLE family_shopping_lists (
   archived_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (id, family_id),
   FOREIGN KEY (family_id, created_by) REFERENCES family_members(family_id, user_id) ON DELETE RESTRICT
 );
 CREATE INDEX family_shopping_lists_by_family ON family_shopping_lists(family_id, created_at);
 
 CREATE TABLE family_shopping_items (
   id UUID PRIMARY KEY,
-  list_id UUID NOT NULL REFERENCES family_shopping_lists(id) ON DELETE CASCADE,
+  family_id UUID NOT NULL,
+  list_id UUID NOT NULL,
   created_by UUID NOT NULL,
   assigned_to UUID,
   name TEXT NOT NULL CHECK (char_length(btrim(name)) BETWEEN 1 AND 120),
@@ -347,9 +349,10 @@ CREATE TABLE family_shopping_items (
   checked_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  FOREIGN KEY (created_by) REFERENCES app_users(id) ON DELETE RESTRICT,
-  FOREIGN KEY (assigned_to) REFERENCES app_users(id) ON DELETE RESTRICT,
-  FOREIGN KEY (checked_by) REFERENCES app_users(id) ON DELETE RESTRICT,
+  FOREIGN KEY (list_id, family_id) REFERENCES family_shopping_lists(id, family_id) ON DELETE CASCADE,
+  FOREIGN KEY (family_id, created_by) REFERENCES family_members(family_id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (family_id, assigned_to) REFERENCES family_members(family_id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (family_id, checked_by) REFERENCES family_members(family_id, user_id) ON DELETE RESTRICT,
   CONSTRAINT family_item_check_state CHECK (
     (status = 'purchased' AND checked_by IS NOT NULL AND checked_at IS NOT NULL)
     OR (status = 'needed' AND checked_by IS NULL AND checked_at IS NULL)
@@ -373,6 +376,8 @@ CREATE INDEX family_items_by_list_status ON family_shopping_items(list_id, statu
 -- 11. Payment request expense_share_id/event_id/payer_id and expense_id/event_id/payee_id
 --     foreign keys bind the debtor to the share and the recipient to the original bill payer.
 -- 12. A trusted transaction verifies request amount/currency against the referenced share/expense.\n-- 13. Family accepted-member count is locked and checked transactionally (maximum four);\n--     pending invitations never grant data access and cannot overbook concurrent invitations.\n-- 14. Family task/list writes verify current accepted membership and role in the same transaction.\n-- 15. Family owner transfer updates family_spaces.owner_id and exactly one parent membership atomically.\n-- 16. Removing/leaving a member revokes access immediately; historical task authorship is retained.
+-- 17. Family shopping items carry family_id; composite foreign keys bind their list,
+--     creator, assignee, and checker to that same family (not merely any global account).
 --
 -- SECURITY / RLS POLICY MATRIX (write policies before enabling any client access):
 -- app_users: user reads/updates only their own private profile; exact username lookup returns
