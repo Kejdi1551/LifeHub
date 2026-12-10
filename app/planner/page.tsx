@@ -19,6 +19,7 @@ export default function PlannerPage() {
   const [ready, setReady] = useState(false);
   const [filter, setFilter] = useState<FilterKey>("All");
   const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -43,10 +44,12 @@ export default function PlannerPage() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch { /* Session-only fallback. */ }
   }, [tasks, ready]);
 
+  const categories = useMemo(() => [...new Set(tasks.map((task) => task.category))].sort((a, b) => a.localeCompare(b)), [tasks]);
   const visibleTasks = useMemo(() => tasks
     .filter((task) => filter === "All" || (filter === "Open" ? !task.done : task.done))
+    .filter((task) => selectedCategory === "All" || task.category === selectedCategory)
     .filter((task) => (task.title + " " + task.category).toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt), [tasks, filter, query]);
+    .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt), [tasks, filter, selectedCategory, query]);
   const completed = tasks.filter((task) => task.done).length;
   const openTasks = tasks.length - completed;
   const overdue = tasks.filter((task) => !task.done && isOverdue(task.dueDate, localDate())).length;
@@ -118,7 +121,7 @@ export default function PlannerPage() {
       <section className="planner-summary" aria-label="Task progress"><div><span className="planner-muted">YOUR PROGRESS</span><strong>{completed}<small> / {tasks.length} completed</small></strong></div><div className="planner-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width: progress + "%"}}/></div><b>{progress}%</b></section>
       <div className="planner-metrics"><span><b>{openTasks}</b> open</span><span className={overdue ? "has-overdue" : ""}><b>{overdue}</b> overdue</span><span><b>{completed}</b> completed</span></div>
       <section className="planner-list-panel">
-        <div className="planner-toolbar"><div className="planner-filters">{(["All", "Open", "Completed"] as FilterKey[]).map((item) => <button key={item} className={filter === item ? "selected" : ""} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}<span>{item === "All" ? tasks.length : item === "Open" ? openTasks : completed}</span></button>)}</div><label className="planner-search"><Search size={15}/><input aria-label="Find a task" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a task..."/></label></div>
+        <div className="planner-toolbar"><div className="planner-filters">{(["All", "Open", "Completed"] as FilterKey[]).map((item) => <button key={item} className={filter === item ? "selected" : ""} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}<span>{item === "All" ? tasks.length : item === "Open" ? openTasks : completed}</span></button>)}</div><div className="planner-list-tools"><label className="planner-category-filter"><Filter size={14}/><select aria-label="Filter by category" value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}><option value="All">All categories</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label className="planner-search"><Search size={15}/><input aria-label="Find a task" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a task..."/></label></div></div>
         <div className="planner-task-list">{visibleTasks.length ? visibleTasks.map((task) => {
           const taskIsOverdue = !task.done && isOverdue(task.dueDate, localDate());
           return <article className={`planner-task ${task.done ? "is-done" : ""}`} key={task.id}>
