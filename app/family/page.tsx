@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CalendarDays, Check, ChevronDown, CirclePlus, ClipboardList, Home, ShoppingBasket, Trash2, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, CirclePlus, ClipboardList, Home, ShoppingBasket, Trash2, Users } from "lucide-react";
+import { parseFamilyPreviewState, sanitizeFamilyPreviewState } from "@/lib/family-preview-utils.mjs";
 
 type Person = { id: string; name: string; role: "Parent" | "Member"; initials: string };
 type Chore = { id: string; title: string; assignee: string; due: string; done: boolean };
@@ -35,13 +36,10 @@ export default function FamilyPage() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const data = JSON.parse(raw);
-        if (Array.isArray(data.chores) && Array.isArray(data.items)) {
-          setChores(data.chores.filter((x: any) => x && typeof x.id === "string" && typeof x.title === "string" && typeof x.assignee === "string" && typeof x.done === "boolean"));
-          setItems(data.items.filter((x: any) => x && typeof x.id === "string" && typeof x.name === "string" && Number.isSafeInteger(x.quantity) && typeof x.bought === "boolean"));
-        }
+      const state = parseFamilyPreviewState(localStorage.getItem(KEY), initialPeople.map(person => person.id));
+      if (state) {
+        setChores(state.chores);
+        setItems(state.items);
       }
     } catch { /* Keep preview defaults when local storage is unavailable. */ }
     setReady(true);
@@ -58,21 +56,10 @@ export default function FamilyPage() {
         setItems(initialItems);
         return;
       }
-      try {
-        const data = JSON.parse(event.newValue);
-        if (!Array.isArray(data.chores) || !Array.isArray(data.items)) return;
-        setChores(data.chores.slice(0, 300).filter((x: any) =>
-          x && typeof x.id === "string" && x.id.length <= 128 &&
-          typeof x.title === "string" && x.title.trim().length > 0 && x.title.length <= 120 &&
-          typeof x.assignee === "string" && people.some(person => person.id === x.assignee) &&
-          ["Today", "Tomorrow", "This weekend"].includes(x.due) && typeof x.done === "boolean"));
-        setItems(data.items.slice(0, 500).filter((x: any) =>
-          x && typeof x.id === "string" && x.id.length <= 128 &&
-          typeof x.name === "string" && x.name.trim().length > 0 && x.name.length <= 120 &&
-          Number.isSafeInteger(x.quantity) && x.quantity >= 1 && x.quantity <= 999 &&
-          typeof x.assignee === "string" && (x.assignee === "" || people.some(person => person.id === x.assignee)) &&
-          typeof x.bought === "boolean"));
-      } catch { /* Ignore malformed updates from another tab. */ }
+      const state = parseFamilyPreviewState(event.newValue, people.map(person => person.id));
+      if (!state) return;
+      setChores(state.chores);
+      setItems(state.items);
     };
     window.addEventListener("storage", syncPreview);
     return () => window.removeEventListener("storage", syncPreview);
