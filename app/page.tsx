@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
+import { sanitizeShoppingItems, SHOPPING_STORAGE_KEY } from "@/lib/shopping-utils.mjs";
 import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check,
   CheckCircle2, ChevronDown, CircleHelp, Command, LayoutDashboard,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 
 type Task = { id: string; title: string; dueDate: string; priority: "Low" | "Medium" | "High"; category: string; done: boolean; createdAt: number };
+type ShoppingItem = { id: string; name: string; quantity: number; category: string; note: string; addedAt: string | null; purchased: boolean };
 
 const PLANNER_STORAGE_KEY = "lifehub.planner.v1";
 function localDate() {
@@ -29,6 +31,7 @@ const navItems = [
 export default function Home() {
   const [active, setActive] = useState("Overview");
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([]);
   const [mobileNav, setMobileNav] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const [tasksReady, setTasksReady] = useState(false);
@@ -87,6 +90,23 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    function syncShopping(event: StorageEvent) {
+      if (event.key !== SHOPPING_STORAGE_KEY && event.key !== null) return;
+      try { setShoppingItems(sanitizeShoppingItems(event.newValue ? JSON.parse(event.newValue) : []) as ShoppingItem[]); }
+      catch { setShoppingItems([]); }
+    }
+    window.addEventListener("storage", syncShopping);
+    return () => window.removeEventListener("storage", syncShopping);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SHOPPING_STORAGE_KEY);
+      if (raw) setShoppingItems(sanitizeShoppingItems(JSON.parse(raw)) as ShoppingItem[]);
+    } catch { setShoppingItems([]); }
+  }, []);
+
+  useEffect(() => {
     function syncPlannerTasks(event: StorageEvent) {
       if (event.key !== PLANNER_STORAGE_KEY && event.key !== null) return;
       try {
@@ -139,7 +159,7 @@ export default function Home() {
         <div className="nav-label">MENU</div>
         <nav className="nav-list">
           {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} type="button" disabled={label !== "Overview" && label !== "Planner" && label !== "Finance" && label !== "Family"} title={label !== "Overview" && label !== "Planner" && label !== "Finance" && label !== "Family" ? `${label} is coming in a future release` : undefined} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setMobileNav(false); if (label === "Planner") { window.location.assign("/planner"); return; } if (label === "Finance") { window.location.assign("/finance"); return; } if (label === "Family") { window.location.assign("/family"); return; } setActive(label); }}>
+            <button key={label} type="button" disabled={label !== "Overview" && label !== "Planner" && label !== "Finance" && label !== "Shopping" && label !== "Family"} title={label !== "Overview" && label !== "Planner" && label !== "Finance" && label !== "Shopping" && label !== "Family" ? `${label} is coming in a future release` : undefined} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setMobileNav(false); if (label === "Planner") { window.location.assign("/planner"); return; } if (label === "Finance") { window.location.assign("/finance"); return; } if (label === "Family") { window.location.assign("/family"); return; } if (label === "Shopping") { window.location.assign("/shopping"); return; } setActive(label); }}>
               <Icon size={18} /><span>{label}</span>{label === "Planner" && <span className="nav-count">{tasks.filter((task) => !task.done).length}</span>}
             </button>
           ))}
@@ -169,7 +189,7 @@ export default function Home() {
           <div className="stats-grid">
             <article className="stat-card"><div className="stat-top"><span>Monthly budget <small className="sample-label">SAMPLE</small></span><span className="stat-icon green"><Wallet size={17} /></span></div><div className="stat-value">€2,450<span className="stat-unit">.00</span></div><div className="stat-foot"><span className="trend positive"><ArrowUpRight size={13} /> 8.2%</span><span>vs. last month</span></div><div className="budget-track"><i /></div><div className="stat-caption">€1,620 spent <span>·</span> €830 remaining</div></article>
             <article className="stat-card"><div className="stat-top"><span>Tasks completed</span><span className="stat-icon purple"><CheckCircle2 size={17} /></span></div><div className="stat-value">{completed}<span className="stat-unit">/{todayTasks.length}</span></div><div className="stat-foot"><span className="trend positive"><ArrowUpRight size={13} /> {progress}%</span><span>of today’s tasks</span></div><div className="mini-bars"><i /><i /><i /><i /><i /><i /><i /></div><div className="stat-caption">Keep your momentum going.</div></article>
-            <article className="stat-card"><div className="stat-top"><span>Shopping list <small className="sample-label">SAMPLE</small></span><span className="stat-icon orange"><ShoppingBag size={17} /></span></div><div className="stat-value">4<span className="stat-unit"> items</span></div><div className="stat-foot"><span className="trend neutral">Ready when you are</span></div><div className="shopping-preview"><span>Avocados</span><span>Oat milk</span><span>+2 more</span></div><div className="stat-caption">Your next shop, made simple.</div></article>
+            <article className="stat-card"><div className="stat-top"><span>Shopping list</span><span className="stat-icon orange"><ShoppingBag size={17} /></span></div><div className="stat-value">{shoppingItems.filter(item => !item.purchased).length}<span className="stat-unit"> items</span></div><div className="stat-foot"><span className="trend neutral">{shoppingItems.filter(item => item.purchased).length} purchased</span></div><div className="shopping-preview">{shoppingItems.filter(item => !item.purchased).slice(0,2).map(item => <span key={item.id}>{item.name}</span>)}{shoppingItems.filter(item => !item.purchased).length > 2 && <span>+{shoppingItems.filter(item => !item.purchased).length - 2} more</span>}{!shoppingItems.length && <span>Your list is empty</span>}</div><div className="stat-caption"><button className="view-all" onClick={() => window.location.assign("/shopping")}>Open shopping list <ArrowUpRight size={14}/></button></div></article>
           </div>
 
           <div className="lower-grid">
