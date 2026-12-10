@@ -18,6 +18,7 @@ function localDate() {
 export default function PlannerPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [ready, setReady] = useState(false);
+  const [today, setToday] = useState(localDate);
   const [filter, setFilter] = useState<FilterKey>("All");
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -40,6 +41,18 @@ export default function PlannerPage() {
       }
     } catch { /* Start with an empty list if local storage is unavailable or invalid. */ }
     setReady(true);
+  }, []);
+
+  useEffect(() => {
+    function refreshToday() {
+      setToday(localDate());
+    }
+    window.addEventListener("focus", refreshToday);
+    document.addEventListener("visibilitychange", refreshToday);
+    return () => {
+      window.removeEventListener("focus", refreshToday);
+      document.removeEventListener("visibilitychange", refreshToday);
+    };
   }, []);
 
   useEffect(() => {
@@ -100,7 +113,6 @@ export default function PlannerPage() {
     };
   }, [showForm]);
 
-  const today = localDate();
   const dateFilterCounts = {
     "Any date": tasks.length,
     Today: tasks.filter((task) => matchesDueDateFilter(task, today, "Today")).length,
@@ -116,7 +128,7 @@ export default function PlannerPage() {
     .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt), [tasks, filter, selectedCategory, dateFilter, query, today]);
   const completed = tasks.filter((task) => task.done).length;
   const openTasks = tasks.length - completed;
-  const overdue = tasks.filter((task) => !task.done && isOverdue(task.dueDate, localDate())).length;
+  const overdue = tasks.filter((task) => !task.done && isOverdue(task.dueDate, today)).length;
   const progress = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
 
   function resetForm() {
@@ -192,7 +204,7 @@ export default function PlannerPage() {
           {(["Any date", "Today", "Next 7 days", "Overdue"] as DateFilterKey[]).map((item) => <button key={item} type="button" className={dateFilter === item ? "selected" : ""} aria-pressed={dateFilter === item} onClick={() => setDateFilter(item)}>{item}<span>{dateFilterCounts[item]}</span></button>)}
         </nav>
         <div className="planner-task-list" aria-live="polite" aria-relevant="additions removals" aria-busy={!ready}>{!ready ? <div className="planner-empty" role="status"><b>Loading your tasks…</b><span>Getting your local Planner ready.</span></div> : visibleTasks.length ? visibleTasks.map((task) => {
-          const taskIsOverdue = !task.done && isOverdue(task.dueDate, localDate());
+          const taskIsOverdue = !task.done && isOverdue(task.dueDate, today);
           return <article className={`planner-task ${task.done ? "is-done" : ""}`} key={task.id}>
             <button className="planner-check" aria-label={task.done ? "Mark as open" : "Complete task"} onClick={() => toggleTask(task.id)}>{task.done ? <Check size={14}/> : <Circle size={17}/>}</button>
             <div className="planner-task-main"><strong>{task.title}</strong><div><span>{task.category}</span><span className={`priority priority-${task.priority.toLowerCase()}`}>{task.priority} priority</span><span className={`planner-due ${taskIsOverdue ? "is-overdue" : ""}`}><Clock3 size={12}/>{taskIsOverdue ? "Overdue · " : ""}{formatDate(task.dueDate)}</span></div></div>
