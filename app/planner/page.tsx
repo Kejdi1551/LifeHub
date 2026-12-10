@@ -7,7 +7,8 @@ import { formatDate, isDueWithinDays, isOverdue, parsePlannerBackup, sanitizeSto
 
 type Priority = "Low" | "Medium" | "High";
 type Task = { id: string; title: string; dueDate: string; priority: Priority; category: string; done: boolean; createdAt: number };
-type FilterKey = "All" | "Open" | "Completed";\ntype DateFilterKey = "Any date" | "Today" | "Next 7 days" | "Overdue";
+type FilterKey = "All" | "Open" | "Completed";
+type DateFilterKey = "Any date" | "Today" | "Next 7 days" | "Overdue";
 
 const STORAGE_KEY = "lifehub.planner.v1";
 function localDate() {
@@ -19,7 +20,8 @@ export default function PlannerPage() {
   const [ready, setReady] = useState(false);
   const [filter, setFilter] = useState<FilterKey>("All");
   const [query, setQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");\n  const [dateFilter, setDateFilter] = useState<DateFilterKey>("Any date");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [dateFilter, setDateFilter] = useState<DateFilterKey>("Any date");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -56,12 +58,25 @@ export default function PlannerPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [showForm]);
 
+  const today = localDate();
+  const dateFilterCounts = {
+    "Any date": tasks.length,
+    Today: tasks.filter((task) => task.dueDate === today).length,
+    "Next 7 days": tasks.filter((task) => isDueWithinDays(task.dueDate, today, 7)).length,
+    Overdue: tasks.filter((task) => !task.done && isOverdue(task.dueDate, today)).length,
+  };
   const categories = useMemo(() => [...new Set(tasks.map((task) => task.category))].sort((a, b) => a.localeCompare(b)), [tasks]);
   const visibleTasks = useMemo(() => tasks
     .filter((task) => filter === "All" || (filter === "Open" ? !task.done : task.done))
     .filter((task) => selectedCategory === "All" || task.category === selectedCategory)
+    .filter((task) => {
+      if (dateFilter === "Today") return task.dueDate === today;
+      if (dateFilter === "Next 7 days") return isDueWithinDays(task.dueDate, today, 7);
+      if (dateFilter === "Overdue") return !task.done && isOverdue(task.dueDate, today);
+      return true;
+    })
     .filter((task) => (task.title + " " + task.category).toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt), [tasks, filter, selectedCategory, query]);
+    .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt), [tasks, filter, selectedCategory, dateFilter, query, today]);
   const completed = tasks.filter((task) => task.done).length;
   const openTasks = tasks.length - completed;
   const overdue = tasks.filter((task) => !task.done && isOverdue(task.dueDate, localDate())).length;
