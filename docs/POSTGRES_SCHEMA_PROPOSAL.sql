@@ -17,6 +17,22 @@ CREATE TABLE app_users (
 
 -- One canonical row per unordered pair. user_low_id must be lexicographically
 -- smaller than user_high_id; the service normalizes pair order in a transaction.
+CREATE TABLE friend_invite_links (
+  id UUID PRIMARY KEY,
+  inviter_id UUID NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  revoked_at TIMESTAMPTZ,
+  used_at TIMESTAMPTZ,
+  used_by UUID REFERENCES app_users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT friend_invite_expiry CHECK (expires_at > created_at),
+  CONSTRAINT friend_invite_use_pair CHECK (
+    (used_at IS NULL AND used_by IS NULL) OR (used_at IS NOT NULL AND used_by IS NOT NULL)
+  )
+);
+CREATE INDEX friend_invites_by_inviter ON friend_invite_links(inviter_id, expires_at);
+
 CREATE TABLE friendships (
   id UUID PRIMARY KEY,
   user_low_id UUID NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
@@ -88,6 +104,7 @@ CREATE TABLE shared_expenses (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (id, event_id),
+  UNIQUE (id, event_id, payer_id),
   FOREIGN KEY (event_id, payer_id) REFERENCES event_members(event_id, user_id) ON DELETE RESTRICT
 );
 CREATE INDEX shared_expenses_by_event_date ON shared_expenses(event_id, occurred_at DESC);
@@ -110,7 +127,8 @@ CREATE INDEX expense_shares_by_participant ON expense_shares(participant_id, eve
 -- payer_id = person asked to pay; payee_id = person receiving the reimbursement.
 CREATE TABLE payment_requests (
   id UUID PRIMARY KEY,
-  expense_share_id UUID NOT NULL REFERENCES expense_shares(id) ON DELETE RESTRICT,
+  expense_share_id UUID NOT NULL,
+  expense_id UUID NOT NULL,
   event_id UUID NOT NULL,
   payer_id UUID NOT NULL,
   payee_id UUID NOT NULL,
@@ -124,8 +142,10 @@ CREATE TABLE payment_requests (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   paid_at TIMESTAMPTZ,
   refunded_at TIMESTAMPTZ,
-  FOREIGN KEY (event_id, payer_id) REFERENCES event_members(event_id, user_id) ON DELETE RESTRICT,
-  FOREIGN KEY (event_id, payee_id) REFERENCES event_members(event_id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (expense_share_id, event_id, payer_id)
+    REFERENCES expense_shares(id, event_id, participant_id) ON DELETE RESTRICT,
+  FOREIGN KEY (expense_id, event_id, payee_id)
+    REFERENCES shared_expenses(id, event_id, payer_id) ON DELETE RESTRICT,
   CONSTRAINT payment_request_distinct_parties CHECK (payer_id <> payee_id),
   CONSTRAINT payment_request_provider_pair CHECK (
     (provider IS NULL AND provider_payment_id IS NULL)
@@ -153,6 +173,25 @@ CREATE UNIQUE INDEX payment_requests_provider_payment_unique
 CREATE UNIQUE INDEX payment_requests_one_active_per_share
   ON payment_requests(expense_share_id)
   WHERE status IN ('requested','checkout_pending','processing');
+
+-- Webhook idempotency ledger. Insert the provider event ID before applying side effects.
+-- A duplicate event ID must be treated as already processed / safely retryable.
+CREATE TABLE provider_webhook_events (
+  id UUID PRIMARY KEY,
+  provider TEXT NOT NULL,
+  provider_event_id TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  payment_request_id UUID REFERENCES payment_requests(id) ON DELETE RESTRICT,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  processed_at TIMESTAMPTZ,
+  processing_status TEXT NOT NULL DEFAULT 'received'
+    CHECK (processing_status IN ('received','processed','ignored','failed')),
+  failure_code TEXT,
+  UNIQUE (provider, provider_event_id)
+);
+CREATE INDEX provider_webhook_events_pending
+  ON provider_webhook_events(processing_status, received_at)
+  WHERE processing_status IN ('received','failed');
 
 CREATE TABLE in_app_notifications (
   id UUID PRIMARY KEY,
@@ -186,8 +225,13 @@ CREATE INDEX audit_events_by_resource ON audit_events(resource_type, resource_id
 --    (The payer/payee terminology above is from the perspective of the requested transfer.)
 -- 6. Payment request amount/currency equal the referenced share and expense.
 -- 7. Only verified provider webhooks may move a request into processing/paid/failed/refunded.
--- 8. Provider event IDs are stored in a separate idempotency ledger before side effects.
+-- 8. Provider event IDs are stored in provider_webhook_events before side effects; duplicate
+--    deliveries must be idempotent and safe to retry after partial failures.
 -- 9. Membership revocation, expense writes, request creation and notifications are transactional.
+-- 10. Invite-link tokens are generated with cryptographic randomness; only a one-way hash is stored.
+-- 11. Payment request expense_share_id/event_id/payer_id and expense_id/event_id/payee_id
+--     foreign keys bind the debtor to the share and the recipient to the original bill payer.
+-- 12. A trusted transaction verifies request amount/currency against the referenced share/expense.
 --
 -- SECURITY / RLS POLICY MATRIX (write policies before enabling any client access):
 -- app_users: user reads/updates only their own private profile; exact username lookup returns
