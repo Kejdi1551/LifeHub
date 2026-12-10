@@ -53,3 +53,10 @@
 .planner-secondary:disabled{opacity:.4;cursor:not-allowed}
 .planner-file-input{display:none}
 @media(max-width:600px){.planner-utility-actions{width:100%}.planner-utility-actions .planner-primary{flex:1}.planner-utility-actions .planner-secondary{flex:1}}
+
+/* Planner category filtering */
+.planner-list-tools{display:flex;align-items:center;gap:8px}
+.planner-category-filter{display:flex;align-items:center;gap:7px;border:1px solid #2b3730;border-radius:7px;padding:8px 10px;color:#85948a}
+.planner-category-filter select{max-width:145px;background:transparent;border:0;outline:0;color:#cbd6ce;font:11px var(--font);cursor:pointer}
+.planner-category-filter option{background:#141917;color:#edf3ef}
+@media(max-width:600px){.planner-list-tools{width:100%;flex-direction:column;align-items:stretch}.planner-category-filter select{max-width:none;flex:1}.planner-search{width:100%}}
