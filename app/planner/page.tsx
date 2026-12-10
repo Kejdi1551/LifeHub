@@ -43,6 +43,20 @@ export default function PlannerPage() {
   }, []);
 
   useEffect(() => {
+    function syncPlannerTasks(event: StorageEvent) {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      try {
+        const parsed: unknown = event.newValue ? JSON.parse(event.newValue) : [];
+        setTasks(sanitizeStoredTasks(parsed) as Task[]);
+      } catch {
+        setTasks([]);
+      }
+    }
+    window.addEventListener("storage", syncPlannerTasks);
+    return () => window.removeEventListener("storage", syncPlannerTasks);
+  }, []);
+
+  useEffect(() => {
     if (!ready) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch { /* Session-only fallback. */ }
   }, [tasks, ready]);
