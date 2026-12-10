@@ -138,7 +138,7 @@ export default function Home() {
         <div className="nav-label">MENU</div>
         <nav className="nav-list">
           {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} type="button" disabled={label !== "Overview" && label !== "Planner"} title={label !== "Overview" && label !== "Planner" ? `${label} is coming in a future release` : undefined} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setMobileNav(false); if (label === "Planner") { window.location.assign("/planner"); return; } setActive(label); }}>
+            <button key={label} type="button" disabled={label !== "Overview" && label !== "Planner" && label !== "Finance"} title={label !== "Overview" && label !== "Planner" && label !== "Finance" ? `${label} is coming in a future release` : undefined} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setMobileNav(false); if (label === "Planner") { window.location.assign("/planner"); return; } if (label === "Finance") { window.location.assign("/finance"); return; } setActive(label); }}>
               <Icon size={18} /><span>{label}</span>{label === "Planner" && <span className="nav-count">{tasks.filter((task) => !task.done).length}</span>}
             </button>
           ))}
