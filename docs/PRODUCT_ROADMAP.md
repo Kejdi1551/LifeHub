@@ -74,6 +74,9 @@ The product should remain valuable without an AI subscription or third-party int
 - [ ] Manual shared expenses with exact minor-unit splits
 - [ ] Payment requests with explicit payer action and verified provider settlement (separate provider/compliance gate)
 - [ ] Two-account end-to-end and authorization tests
+- [x] Provider-neutral backend API contract and atomic transaction/outbox design
+- [x] Domain validation rejects out-of-order state timestamps and inconsistent friendship block metadata
+- [ ] Database-backed integration tests for concurrency, membership revocation, and outbox retries
 
 **Exit gate:** Two independent accounts can collaborate across devices; private data is inaccessible to non-members; access revocation, export, deletion, and abuse controls are verified. No payment processing is implied.
 
