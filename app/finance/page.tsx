@@ -51,7 +51,7 @@ export default function FinancePage() {
     event.preventDefault();
     const parsed = Number(amount.replace(",", "."));
     const amountMinor = Math.round(parsed * 100);
-    if (!Number.isFinite(parsed) || !Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > 1_000_000_000_000 || !date) return;
+    if (!Number.isFinite(parsed) || !Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > 10_000_000_000 || !date) return;
     setRecords((current) => [...current, { id: crypto.randomUUID(), type, amountMinor, category, note: note.trim().slice(0,120), date, createdAt: Date.now() }]);
     setShowForm(false); setAmount(""); setNote(""); setDate(today());
   }
@@ -80,7 +80,7 @@ export default function FinancePage() {
       </section>
       <div className="finance-grid">
         <section className="finance-panel"><div className="finance-panel-heading"><div><h2>Monthly spending limit</h2><p>Set a budget and keep an eye on your spending.</p></div><TrendingUp size={18}/></div>
-          <form className="finance-budget-form" onSubmit={(e) => {e.preventDefault(); const value=Math.round(Number(budgetInput.replace(",","."))*100); if(Number.isSafeInteger(value)&&value>=0&&value<=1_000_000_000_000){setBudget(value);setBudgetInput("");}}}><label htmlFor="monthly-budget">Monthly budget (PLN)</label><div><input id="monthly-budget" inputMode="decimal" placeholder={budget ? (budget/100).toFixed(2) : "e.g. 3500"} value={budgetInput} onChange={(e)=>setBudgetInput(e.target.value)}/><button className="planner-secondary" type="submit">Save budget</button></div></form>
+          <form className="finance-budget-form" onSubmit={(e) => {e.preventDefault(); const value=Math.round(Number(budgetInput.replace(",","."))*100); if(Number.isSafeInteger(value)&&value>=0&&value<=10_000_000_000){setBudget(value);setBudgetInput("");}}}><label htmlFor="monthly-budget">Monthly budget (PLN)</label><div><input id="monthly-budget" inputMode="decimal" placeholder={budget ? (budget/100).toFixed(2) : "e.g. 3500"} value={budgetInput} onChange={(e)=>setBudgetInput(e.target.value)}/><button className="planner-secondary" type="submit">Save budget</button></div></form>
           {budget > 0 ? <><div className="finance-budget-numbers"><strong>{money(summary.expenseMinor)} <small>spent</small></strong><span>{money(Math.max(0,budget-summary.expenseMinor))} remaining</span></div><div className="finance-budget-track"><i style={{width:budgetPercent+"%"}}/></div><small className={summary.expenseMinor>budget?"finance-over-budget":"finance-muted"}>{summary.expenseMinor>budget?"You are over budget. Review your spending.":budgetPercent+"% of your monthly budget used."}</small></> : <p className="finance-empty-inline">Add a monthly budget to see your spending progress.</p>}
         </section>
         <section className="finance-panel"><div className="finance-panel-heading"><div><h2>Spending by category</h2><p>Where your money went this month.</p></div></div>
