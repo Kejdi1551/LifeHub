@@ -32,7 +32,7 @@ Everyday responsibilities are scattered across disconnected tools. LifeHub explo
 - Planner search and status, category, and due-date filters (today, next 7 days, and overdue), with overdue task indicators.
 - Planner data validation and browser-local persistence shared with the dashboard overview.
 - Dashboard daily priorities and completion progress are derived from the same Planner task records; no separate demo task list is maintained.
-- Versioned JSON backup export and validated import with replacement confirmation.
+- Versioned JSON backup export and validated import with replacement confirmation.\n- Provider-independent, unit-tested domain helpers for friend-request state transitions and exact integer-minor-unit expense split validation (not yet connected to accounts or a backend).
 - Loading, error, and not-found route states.
 - Web app manifest and install-oriented metadata.
 - GitHub Actions checks for unit tests, production dependency audit, TypeScript validation, and production builds.
@@ -75,7 +75,7 @@ Pull requests targeting `main` run the unit tests, production dependency audit, 
 
 The current task prototype stores data only in the browser's local storage. Do not use it for passwords, financial credentials, identity documents, or other sensitive information. There is no account system or cloud synchronization yet.
 
-Read [SECURITY.md](./SECURITY.md) for vulnerability reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the proposed technical direction, and [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md) for planned release phases, and [docs/SHARED_EXPERIENCE_SPEC.md](./docs/SHARED_EXPERIENCE_SPEC.md) for the planned Friends, Shared Events, and Shared Expenses module.
+Read [SECURITY.md](./SECURITY.md) for vulnerability reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the proposed technical direction, and [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md) for planned release phases, and [docs/SHARED_EXPERIENCE_SPEC.md](./docs/SHARED_EXPERIENCE_SPEC.md) for the planned Friends, Shared Events, and Shared Expenses module, and [docs/ADR-001-AUTH-DATABASE.md](./docs/ADR-001-AUTH-DATABASE.md) for the authentication/database provider evaluation.
 
 ## Roadmap
 
