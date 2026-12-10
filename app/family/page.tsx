@@ -50,6 +50,33 @@ export default function FamilyPage() {
     if (!ready) return;
     try { localStorage.setItem(KEY, JSON.stringify({ chores, items })); } catch { /* Session-only fallback. */ }
   }, [chores, items, ready]);
+  useEffect(() => {
+    const syncPreview = (event: StorageEvent) => {
+      if (event.key !== KEY) return;
+      if (!event.newValue) {
+        setChores(initialChores);
+        setItems(initialItems);
+        return;
+      }
+      try {
+        const data = JSON.parse(event.newValue);
+        if (!Array.isArray(data.chores) || !Array.isArray(data.items)) return;
+        setChores(data.chores.slice(0, 300).filter((x: any) =>
+          x && typeof x.id === "string" && x.id.length <= 128 &&
+          typeof x.title === "string" && x.title.trim().length > 0 && x.title.length <= 120 &&
+          typeof x.assignee === "string" && people.some(person => person.id === x.assignee) &&
+          ["Today", "Tomorrow", "This weekend"].includes(x.due) && typeof x.done === "boolean"));
+        setItems(data.items.slice(0, 500).filter((x: any) =>
+          x && typeof x.id === "string" && x.id.length <= 128 &&
+          typeof x.name === "string" && x.name.trim().length > 0 && x.name.length <= 120 &&
+          Number.isSafeInteger(x.quantity) && x.quantity >= 1 && x.quantity <= 999 &&
+          typeof x.assignee === "string" && (x.assignee === "" || people.some(person => person.id === x.assignee)) &&
+          typeof x.bought === "boolean"));
+      } catch { /* Ignore malformed updates from another tab. */ }
+    };
+    window.addEventListener("storage", syncPreview);
+    return () => window.removeEventListener("storage", syncPreview);
+  }, []);
   const openChores = chores.filter(x => !x.done).length;
   const bought = items.filter(x => x.bought).length;
   const nameOf = (id: string) => people.find(x => x.id === id)?.name ?? "Unassigned";
