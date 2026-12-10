@@ -74,7 +74,8 @@ This checklist complements the automated CI workflow. It is intended for a real 
 - [ ] Record income and expenses in Finance; verify the Overview monthly spending card updates after switching back or refreshing.
 - [ ] Set and change the monthly budget; verify the remaining budget and percentage update.
 - [ ] Add/complete Planner tasks, add/purchase Shopping items, and check in Habits; verify the combined activity feed includes each module.
-- [ ] Open Overview in a second tab and verify Finance changes update after a storage event.
+- [ ] Open Overview in a second tab and verify Finance and Habits changes update after a storage event.
+- [ ] Complete a habit check-in and verify the Overview focus ring, weekly count, and activity feed update after returning to Overview.
 - [ ] Verify empty states when all modules contain no records.
 - [ ] Verify Polish currency formatting and narrow mobile layout.
 
