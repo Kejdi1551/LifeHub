@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { formatDate, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check,
   CheckCircle2, ChevronDown, CircleHelp, Command, LayoutDashboard,
@@ -8,13 +9,13 @@ import {
   X, Menu, MoreHorizontal, Clock3
 } from "lucide-react";
 
-type Task = { id: number; title: string; time: string; done: boolean; tag: string };
+type Task = { id: string; title: string; dueDate: string; priority: "Low" | "Medium" | "High"; category: string; done: boolean; createdAt: number };
 
-const initialTasks: Task[] = [
-  { id: 1, title: "Review weekly priorities", time: "09:30", done: true, tag: "Work" },
-  { id: 2, title: "Pay electricity bill", time: "11:00", done: false, tag: "Personal" },
-  { id: 3, title: "Pick up groceries", time: "17:30", done: false, tag: "Shopping" },
-];
+const PLANNER_STORAGE_KEY = "lifehub.planner.v1";
+function localDate() {
+  const date = new Date();
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+}
 
 const navItems = [
   { label: "Overview", icon: LayoutDashboard },
@@ -26,24 +27,16 @@ const navItems = [
 
 export default function Home() {
   const [active, setActive] = useState("Overview");
-  const [tasks, setTasks] = useState(initialTasks);
-  const [showAdd, setShowAdd] = useState(false);
-  const [newTask, setNewTask] = useState("");
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [mobileNav, setMobileNav] = useState(false);
   const [tasksReady, setTasksReady] = useState(false);
 
   useEffect(() => {
     try {
-      const savedTasks = window.localStorage.getItem("lifehub.tasks.v1");
+      const savedTasks = window.localStorage.getItem(PLANNER_STORAGE_KEY);
       if (savedTasks) {
         const parsed: unknown = JSON.parse(savedTasks);
-        if (Array.isArray(parsed) && parsed.every((item) =>
-          item && typeof item.id === "number" && typeof item.title === "string" &&
-          typeof item.time === "string" && typeof item.done === "boolean" &&
-          typeof item.tag === "string"
-        )) {
-          setTasks(parsed as Task[]);
-        }
+        setTasks(sanitizeStoredTasks(parsed) as Task[]);
       }
     } catch {
       // If browser storage is unavailable or malformed, keep the safe starter tasks.
@@ -55,7 +48,7 @@ export default function Home() {
   useEffect(() => {
     if (!tasksReady) return;
     try {
-      window.localStorage.setItem("lifehub.tasks.v1", JSON.stringify(tasks));
+      window.localStorage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(tasks));
     } catch {
       // The planner remains usable for this session if storage is unavailable.
     }
@@ -63,14 +56,6 @@ export default function Home() {
 
   const completed = tasks.filter((task) => task.done).length;
   const progress = useMemo(() => Math.round((completed / Math.max(tasks.length, 1)) * 100), [completed, tasks.length]);
-
-  function addTask(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!newTask.trim()) return;
-    setTasks((current) => [...current, { id: Date.now(), title: newTask.trim(), time: "Anytime", done: false, tag: "Personal" }]);
-    setNewTask("");
-    setShowAdd(false);
-  }
 
   return (
     <main className="app-shell">
@@ -85,7 +70,7 @@ export default function Home() {
         <nav className="nav-list">
           {navItems.map(({ label, icon: Icon }) => (
             <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setMobileNav(false); if (label === "Planner") { window.location.assign("/planner"); return; } setActive(label); }}>
-              <Icon size={18} /><span>{label}</span>{label === "Planner" && <span className="nav-count">3</span>}
+              <Icon size={18} /><span>{label}</span>{label === "Planner" && <span className="nav-count">{tasks.filter((task) => !task.done).length}</span>}
             </button>
           ))}
         </nav>
@@ -118,14 +103,13 @@ export default function Home() {
           </div>
 
           <div className="lower-grid">
-            <section className="panel tasks-panel"><div className="panel-heading"><div><h3>Today’s priorities</h3><p>{completed} of {tasks.length} completed</p></div><button className="add-button" onClick={() => setShowAdd(true)}><Plus size={16} /> Add task</button></div><div className="task-progress"><span style={{ width: `${progress}%` }} /></div><div className="task-list">{tasks.map((task) => <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}><button className="task-check" aria-label={task.done ? "Mark incomplete" : "Mark complete"} onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: !item.done } : item))}>{task.done && <Check size={13} />}</button><span className="task-title">{task.title}</span><span className="task-tag">{task.tag}</span><span className="task-time"><Clock3 size={13} />{task.time}</span></div>)}</div><button className="view-all" onClick={() => setActive("Planner")}>Open planner <ArrowUpRight size={14} /></button></section>
+            <section className="panel tasks-panel"><div className="panel-heading"><div><h3>Today’s priorities</h3><p>{completed} of {tasks.length} completed</p></div><button className="add-button" onClick={() => window.location.assign("/planner")}><Plus size={16} /> Add task</button></div><div className="task-progress"><span style={{ width: `${progress}%` }} /></div><div className="task-list">{tasks.filter((task) => task.dueDate === localDate()).length ? tasks.filter((task) => task.dueDate === localDate()).map((task) => <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}><span className="task-check" aria-hidden="true">{task.done && <Check size={13} />}</span><span className="task-title">{task.title}</span><span className="task-tag">{task.category}</span><span className="task-time"><Clock3 size={13} />{formatDate(task.dueDate)}</span></div>) : <p className="state-description">No tasks scheduled for today. Add one in your Planner.</p>}</div><button className="view-all" onClick={() => setActive("Planner")}>Open planner <ArrowUpRight size={14} /></button></section>
             <section className="panel focus-panel"><div className="panel-heading"><div><h3>Your focus</h3><p>Small steps add up.</p></div><button className="subtle-icon" aria-label="More focus options"><MoreHorizontal size={19} /></button></div><div className="focus-content"><div className="focus-ring"><div><Target size={22} /><b>2<span>/3</span></b><small>habits today</small></div></div><div className="focus-text"><b>You’re building consistency.</b><p>You’ve checked in on 2 of your 3 daily habits. One more to go.</p><button onClick={() => setActive("Habits")}>View habits <ArrowUpRight size={14} /></button></div></div><div className="focus-footer"><span><span className="streak-dot" /> 4-day streak</span><span>Personal growth</span></div></section>
           </div>
           <footer className="footer"><span>© 2026 LifeHub</span><span>Made for a more intentional everyday.</span><span className="footer-status"><i /> Prototype preview · Sample data</span></footer>
         </div>
       </section>
 
-      {showAdd && <div className="modal-backdrop" onClick={() => setShowAdd(false)}><form className="task-modal" onSubmit={addTask} onClick={(e) => e.stopPropagation()}><div className="modal-heading"><div><span className="eyebrow">YOUR PLANNER</span><h2>Add a priority</h2></div><button type="button" className="subtle-icon" onClick={() => setShowAdd(false)} aria-label="Close"><X size={19} /></button></div><label htmlFor="task-title">Task name</label><input id="task-title" autoFocus value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="What needs to get done?" /><div className="modal-actions"><button type="button" className="cancel-button" onClick={() => setShowAdd(false)}>Cancel</button><button type="submit" className="primary-button" disabled={!newTask.trim()}>Add task <Plus size={15} /></button></div></form></div>}
     </main>
   );
 }
