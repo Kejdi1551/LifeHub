@@ -43,6 +43,20 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    function syncPlannerTasks(event: StorageEvent) {
+      if (event.key !== PLANNER_STORAGE_KEY && event.key !== null) return;
+      try {
+        const parsed: unknown = event.newValue ? JSON.parse(event.newValue) : [];
+        setTasks(sanitizeStoredTasks(parsed) as Task[]);
+      } catch {
+        setTasks([]);
+      }
+    }
+    window.addEventListener("storage", syncPlannerTasks);
+    return () => window.removeEventListener("storage", syncPlannerTasks);
+  }, []);
+
+  useEffect(() => {
     try {
       const savedTasks = window.localStorage.getItem(PLANNER_STORAGE_KEY);
       if (savedTasks) {
