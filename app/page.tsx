@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, CalendarDays, Check,
-  CheckCircle2, ChevronDown, CircleHelp, Command, CreditCard, LayoutDashboard,
-  ListTodo, Plus, Search, Settings2, ShoppingBag, Sparkles, Target, Wallet,
+  Activity, ArrowUpRight, Bell, CalendarDays, Check,
+  CheckCircle2, ChevronDown, CircleHelp, Command, LayoutDashboard,
+  Plus, Search, Settings2, ShoppingBag, Sparkles, Target, Wallet,
   X, Menu, MoreHorizontal, Clock3
 } from "lucide-react";
 
@@ -75,7 +75,7 @@ export default function Home() {
         </header>
 
         <div className="content">
-          <div className="welcome-row"><div><div className="eyebrow"><span className="live-dot" /> TUESDAY, DECEMBER 10, 2026</div><h1>{active === "Overview" ? "A little more clarity." : active}</h1><p className="subtitle">{active === "Overview" ? "Your life, thoughtfully organized. Here’s your snapshot for today." : `Your ${active.toLowerCase()} space. More useful tools are on the way.`}</p></div><button className="date-button"><CalendarDays size={16} /> Today <ChevronDown size={14} /></button></div>
+          <div className="welcome-row"><div><div className="eyebrow"><span className="live-dot" /> YOUR DAY AT A GLANCE</div><h1>{active === "Overview" ? "A little more clarity." : active}</h1><p className="subtitle">{active === "Overview" ? "Your life, thoughtfully organized. Here’s your snapshot for today." : `Your ${active.toLowerCase()} space. More useful tools are on the way.`}</p></div><button className="date-button"><CalendarDays size={16} /> Today <ChevronDown size={14} /></button></div>
 
           <section className="ai-banner"><div className="ai-orb"><Sparkles size={22} /></div><div className="ai-copy"><div className="ai-label">A MOMENT WITH LIFE AI <span>PREVIEW</span></div><h2>What would make today feel easier?</h2><p>Your personal assistant will help connect the dots across your day.</p></div><button className="ai-button" onClick={() => alert("Life AI is planned for a future release. This preview does not send data to an AI service.")}>Meet Life AI <ArrowUpRight size={16} /></button><div className="banner-glow" /></section>
 
