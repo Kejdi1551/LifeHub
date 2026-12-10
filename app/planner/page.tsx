@@ -177,7 +177,7 @@ export default function PlannerPage() {
         <nav className="planner-date-filters" aria-label="Filter tasks by due date">
           {(["Any date", "Today", "Next 7 days", "Overdue"] as DateFilterKey[]).map((item) => <button key={item} type="button" className={dateFilter === item ? "selected" : ""} aria-pressed={dateFilter === item} onClick={() => setDateFilter(item)}>{item}<span>{dateFilterCounts[item]}</span></button>)}
         </nav>
-        <div className="planner-task-list" aria-live="polite" aria-relevant="additions removals text">{visibleTasks.length ? visibleTasks.map((task) => {
+        <div className="planner-task-list" aria-live="polite" aria-relevant="additions removals">{visibleTasks.length ? visibleTasks.map((task) => {
           const taskIsOverdue = !task.done && isOverdue(task.dueDate, localDate());
           return <article className={`planner-task ${task.done ? "is-done" : ""}`} key={task.id}>
             <button className="planner-check" aria-label={task.done ? "Mark as open" : "Complete task"} onClick={() => toggleTask(task.id)}>{task.done ? <Check size={14}/> : <Circle size={17}/>}</button>
