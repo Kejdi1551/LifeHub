@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CalendarDays, Check, Circle, Clock3, Filter, Pencil, Plus, Search, Trash2, X } from "lucide-react";
-import { formatDate, isOverdue, isValidDateOnly } from "@/lib/planner-utils.mjs";
+import { formatDate, isOverdue, sanitizeStoredTasks } from "@/lib/planner-utils.mjs";
 
 type Priority = "Low" | "Medium" | "High";
 type Task = { id: string; title: string; dueDate: string; priority: Priority; category: string; done: boolean; createdAt: number };
@@ -31,7 +31,7 @@ export default function PlannerPage() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.every((t) => t && typeof t.id === "string" && typeof t.title === "string" && isValidDateOnly(t.dueDate) && ["Low", "Medium", "High"].includes(t.priority) && typeof t.category === "string" && typeof t.done === "boolean" && typeof t.createdAt === "number")) setTasks(parsed as Task[]);
+        setTasks(sanitizeStoredTasks(parsed) as Task[]);
       }
     } catch { /* Start with an empty list if local storage is unavailable or invalid. */ }
     setReady(true);
