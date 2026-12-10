@@ -249,6 +249,114 @@ CREATE TABLE audit_events (
 );
 CREATE INDEX audit_events_by_resource ON audit_events(resource_type, resource_id, created_at DESC);
 
+
+-- Private household collaboration. This is a schema proposal, not a deployed migration.
+CREATE TABLE family_spaces (
+  id UUID PRIMARY KEY,
+  name TEXT NOT NULL CHECK (char_length(btrim(name)) BETWEEN 1 AND 60),
+  owner_id UUID NOT NULL REFERENCES app_users(id) ON DELETE RESTRICT,
+  member_limit SMALLINT NOT NULL DEFAULT 4 CHECK (member_limit BETWEEN 2 AND 4),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  archived_at TIMESTAMPTZ,
+  CONSTRAINT family_archive_state CHECK ((status = 'archived') = (archived_at IS NOT NULL)),
+  UNIQUE (id, owner_id)
+);
+CREATE INDEX family_spaces_by_owner ON family_spaces(owner_id, status);
+
+CREATE TABLE family_members (
+  family_id UUID NOT NULL REFERENCES family_spaces(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES app_users(id) ON DELETE RESTRICT,
+  role TEXT NOT NULL CHECK (role IN ('parent','member')),
+  status TEXT NOT NULL CHECK (status IN ('accepted','left','removed')),
+  joined_at TIMESTAMPTZ NOT NULL,
+  left_at TIMESTAMPTZ,
+  PRIMARY KEY (family_id, user_id),
+  CONSTRAINT family_member_state CHECK (
+    (status = 'accepted' AND left_at IS NULL) OR
+    (status IN ('left','removed') AND left_at IS NOT NULL)
+  )
+);
+CREATE INDEX family_members_by_user ON family_members(user_id, status, family_id);
+CREATE UNIQUE INDEX family_one_active_owner
+  ON family_members(family_id) WHERE role = 'parent' AND status = 'accepted';
+
+CREATE TABLE family_invitations (
+  id UUID PRIMARY KEY,
+  family_id UUID NOT NULL REFERENCES family_spaces(id) ON DELETE CASCADE,
+  inviter_id UUID NOT NULL REFERENCES app_users(id) ON DELETE RESTRICT,
+  invitee_id UUID NOT NULL REFERENCES app_users(id) ON DELETE RESTRICT,
+  role TEXT NOT NULL CHECK (role IN ('parent','member')),
+  status TEXT NOT NULL CHECK (status IN ('pending','accepted','declined','cancelled','expired')),
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT family_invite_distinct CHECK (inviter_id <> invitee_id),
+  CONSTRAINT family_invite_expiry CHECK (expires_at > created_at)
+);
+CREATE INDEX family_invitations_by_invitee ON family_invitations(invitee_id, status, expires_at);
+CREATE UNIQUE INDEX family_one_pending_invite
+  ON family_invitations(family_id, invitee_id) WHERE status = 'pending';
+
+CREATE TABLE family_tasks (
+  id UUID PRIMARY KEY,
+  family_id UUID NOT NULL REFERENCES family_spaces(id) ON DELETE CASCADE,
+  created_by UUID NOT NULL,
+  assigned_to UUID NOT NULL,
+  title TEXT NOT NULL CHECK (char_length(btrim(title)) BETWEEN 1 AND 120),
+  description TEXT NOT NULL DEFAULT '' CHECK (char_length(description) <= 500),
+  due_date DATE,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','completed')),
+  completed_by UUID,
+  completed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  FOREIGN KEY (family_id, created_by) REFERENCES family_members(family_id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (family_id, assigned_to) REFERENCES family_members(family_id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (family_id, completed_by) REFERENCES family_members(family_id, user_id) ON DELETE RESTRICT,
+  CONSTRAINT family_task_completion CHECK (
+    (status = 'completed' AND completed_by IS NOT NULL AND completed_at IS NOT NULL)
+    OR (status = 'open' AND completed_by IS NULL AND completed_at IS NULL)
+  )
+);
+CREATE INDEX family_tasks_by_assignee_due ON family_tasks(family_id, assigned_to, status, due_date);
+
+CREATE TABLE family_shopping_lists (
+  id UUID PRIMARY KEY,
+  family_id UUID NOT NULL REFERENCES family_spaces(id) ON DELETE CASCADE,
+  title TEXT NOT NULL CHECK (char_length(btrim(title)) BETWEEN 1 AND 80),
+  created_by UUID NOT NULL,
+  archived_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  FOREIGN KEY (family_id, created_by) REFERENCES family_members(family_id, user_id) ON DELETE RESTRICT
+);
+CREATE INDEX family_shopping_lists_by_family ON family_shopping_lists(family_id, created_at);
+
+CREATE TABLE family_shopping_items (
+  id UUID PRIMARY KEY,
+  list_id UUID NOT NULL REFERENCES family_shopping_lists(id) ON DELETE CASCADE,
+  created_by UUID NOT NULL,
+  assigned_to UUID,
+  name TEXT NOT NULL CHECK (char_length(btrim(name)) BETWEEN 1 AND 120),
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity BETWEEN 1 AND 999),
+  note TEXT NOT NULL DEFAULT '' CHECK (char_length(note) <= 240),
+  status TEXT NOT NULL DEFAULT 'needed' CHECK (status IN ('needed','purchased')),
+  checked_by UUID,
+  checked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  FOREIGN KEY (created_by) REFERENCES app_users(id) ON DELETE RESTRICT,
+  FOREIGN KEY (assigned_to) REFERENCES app_users(id) ON DELETE RESTRICT,
+  FOREIGN KEY (checked_by) REFERENCES app_users(id) ON DELETE RESTRICT,
+  CONSTRAINT family_item_check_state CHECK (
+    (status = 'purchased' AND checked_by IS NOT NULL AND checked_at IS NOT NULL)
+    OR (status = 'needed' AND checked_by IS NULL AND checked_at IS NULL)
+  )
+);
+CREATE INDEX family_items_by_list_status ON family_shopping_items(list_id, status, created_at);
+
 -- REQUIRED TRANSACTIONAL INVARIANTS (enforce in trusted server operations or DB triggers):
 -- 1. Every event has exactly one accepted organizer membership matching organizer_id.
 -- 2. Only accepted members may create expenses, be payers, or receive expense shares.
@@ -264,7 +372,7 @@ CREATE INDEX audit_events_by_resource ON audit_events(resource_type, resource_id
 -- 10. Invite-link tokens are generated with cryptographic randomness; only a one-way hash is stored.
 -- 11. Payment request expense_share_id/event_id/payer_id and expense_id/event_id/payee_id
 --     foreign keys bind the debtor to the share and the recipient to the original bill payer.
--- 12. A trusted transaction verifies request amount/currency against the referenced share/expense.
+-- 12. A trusted transaction verifies request amount/currency against the referenced share/expense.\n-- 13. Family accepted-member count is locked and checked transactionally (maximum four);\n--     pending invitations never grant data access and cannot overbook concurrent invitations.\n-- 14. Family task/list writes verify current accepted membership and role in the same transaction.\n-- 15. Family owner transfer updates family_spaces.owner_id and exactly one parent membership atomically.\n-- 16. Removing/leaving a member revokes access immediately; historical task authorship is retained.
 --
 -- SECURITY / RLS POLICY MATRIX (write policies before enabling any client access):
 -- app_users: user reads/updates only their own private profile; exact username lookup returns
