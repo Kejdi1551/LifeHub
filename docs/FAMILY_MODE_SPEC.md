@@ -19,7 +19,7 @@ A private shared household space where up to four individual accounts coordinate
 - **Member:** view shared family content, complete assigned tasks, add shopping items, and check off unassigned items or items assigned to them.
 - Parent role is an application permission, not a claim about legal guardianship. Role changes require an explicit owner action and audit record.
 - Initial release cap: four accepted accounts total, including the creator. Capacity must be enforced transactionally in the database, not just in the UI.
-- Members can leave; the owner must transfer ownership or archive the family before leaving. Removed members lose access immediately.
+- Members can leave; the owner must transfer ownership or archive the family before leaving. Removed members lose access immediately.\n- Invitations expire after seven days; expired invitations grant no access and require a fresh invitation.
 
 ## Data ownership and privacy
 - Personal tasks remain private unless explicitly shared into the family space.
@@ -49,7 +49,7 @@ A private shared household space where up to four individual accounts coordinate
 1. Local prototype: family dashboard and flows using mock/local state, clearly labeled as device-local.
 2. Identity/database: real accounts, invitations, persistent family membership, and server-side authorization.
 3. Collaboration: live task/list updates, notifications, audit history, and multi-device support.
-4. Quality gate: two-to-four independent accounts, invite expiry/revocation, concurrent seat-limit tests, role changes, removal, and privacy/RLS tests.
+4. Quality gate: two-to-four independent accounts, invite expiry/revocation, concurrent seat-limit tests, role changes, removal, owner transfer/archive, and privacy/RLS tests.
 
 ## Acceptance criteria
 - Exactly one family owner at a time; no orphaned active family.
@@ -60,3 +60,6 @@ A private shared household space where up to four individual accounts coordinate
 - Shopping assignments and completion actor are visible to accepted members.
 - All actions have deterministic actor/timestamp audit data.
 - No fake notifications or real-time sync claims before backend implementation.
+
+## Domain helper boundary
+The provider-neutral helpers in `lib/family-utils.mjs` validate proposed state transitions and support deterministic unit tests. They are not a security boundary: callers must obtain current membership from the server, and the database transaction must re-check accepted membership, owner role, invitation expiry, and the four-seat limit under concurrency. The current helper layer does not implement ownership transfer, live synchronization, notifications, or persistent access revocation.
