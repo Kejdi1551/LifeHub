@@ -10,7 +10,7 @@ Thanks for helping make everyday life a little easier to organize.
 
 ## Local setup
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 26 (or Node.js 22.13+) and npm, matching the project's runtime configuration.
 
 ```bash
 npm install
