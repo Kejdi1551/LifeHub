@@ -13,11 +13,6 @@ function localDate() {
   const date = new Date();
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 }
-const starterTasks: Task[] = [
-  { id: "starter-1", title: "Review weekly priorities", dueDate: localDate(), priority: "High", category: "Work", done: false, createdAt: 1 },
-  { id: "starter-2", title: "Pay electricity bill", dueDate: localDate(), priority: "Medium", category: "Personal", done: false, createdAt: 2 },
-  { id: "starter-3", title: "Pick up groceries", dueDate: localDate(), priority: "Low", category: "Shopping", done: true, createdAt: 3 },
-];
 function formatDate(value: string) {
   if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value;
   const [year, month, day] = value.split("-").map(Number);
@@ -25,7 +20,7 @@ function formatDate(value: string) {
 }
 
 export default function PlannerPage() {
-  const [tasks, setTasks] = useState<Task[]>(starterTasks);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [ready, setReady] = useState(false);
   const [filter, setFilter] = useState<FilterKey>("All");
   const [query, setQuery] = useState("");
@@ -43,7 +38,7 @@ export default function PlannerPage() {
         const parsed: unknown = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.every((t) => t && typeof t.id === "string" && typeof t.title === "string" && typeof t.dueDate === "string" && ["Low", "Medium", "High"].includes(t.priority) && typeof t.category === "string" && typeof t.done === "boolean" && typeof t.createdAt === "number")) setTasks(parsed as Task[]);
       }
-    } catch { /* Keep starter tasks if local storage is unavailable or invalid. */ }
+    } catch { /* Start with an empty list if local storage is unavailable or invalid. */ }
     setReady(true);
   }, []);
 
@@ -104,7 +99,7 @@ export default function PlannerPage() {
             <button className="planner-action" aria-label={`Edit ${task.title}`} onClick={() => openEditForm(task)}><Pencil size={14}/></button>
             <button className="planner-delete" aria-label={`Delete ${task.title}`} onClick={() => deleteTask(task.id)}><Trash2 size={15}/></button>
           </article>;
-        }) : <div className="planner-empty"><Filter size={22}/><b>No tasks found</b><span>Try another filter or add a new task.</span></div>}</div>
+        }) : <div className="planner-empty"><Filter size={22}/><b>{tasks.length === 0 ? "Your planner is clear" : "No tasks found"}</b><span>{tasks.length === 0 ? "Add your first task to start organizing your day." : "Try another filter or adjust your search."}</span></div>}</div>
       </section>
       <p className="planner-footnote">Your tasks are currently stored in this browser only. They are not synced between devices yet.</p>
     </div>
