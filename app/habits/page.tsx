@@ -29,6 +29,15 @@ export default function HabitsPage() {
     try { localStorage.setItem(HABITS_STORAGE_KEY,JSON.stringify(habits)); } catch { /* Keep current session usable if storage is unavailable. */ }
   },[habits,ready]);
   useEffect(() => {
+    function syncHabits(event: StorageEvent) {
+      if (event.key !== HABITS_STORAGE_KEY && event.key !== null) return;
+      try { setHabits(sanitizeHabits(event.newValue ? JSON.parse(event.newValue) : []) as Habit[]); }
+      catch { setHabits([]); }
+    }
+    window.addEventListener("storage", syncHabits);
+    return () => window.removeEventListener("storage", syncHabits);
+  },[]);
+  useEffect(() => {
     const refresh=()=>{const current=todayDate();setToday(current);setSelectedDate(current);};
     window.addEventListener("focus",refresh);
     return ()=>window.removeEventListener("focus",refresh);
