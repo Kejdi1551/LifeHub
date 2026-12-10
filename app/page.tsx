@@ -84,7 +84,7 @@ export default function Home() {
         <div className="nav-label">MENU</div>
         <nav className="nav-list">
           {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setActive(label); setMobileNav(false); }}>
+            <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { setMobileNav(false); if (label === "Planner") { window.location.assign("/planner"); return; } setActive(label); }}>
               <Icon size={18} /><span>{label}</span>{label === "Planner" && <span className="nav-count">3</span>}
             </button>
           ))}
