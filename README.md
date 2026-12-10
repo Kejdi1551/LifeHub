@@ -75,7 +75,7 @@ Pull requests targeting `main` run the unit tests, production dependency audit, 
 
 The current task prototype stores data only in the browser's local storage. Do not use it for passwords, financial credentials, identity documents, or other sensitive information. There is no account system or cloud synchronization yet.
 
-Read [SECURITY.md](./SECURITY.md) for vulnerability reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the proposed technical direction, and [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md) for planned release phases, and [docs/SHARED_EXPERIENCE_SPEC.md](./docs/SHARED_EXPERIENCE_SPEC.md) for the planned Friends, Shared Events, and Shared Expenses module, and [docs/ADR-001-AUTH-DATABASE.md](./docs/ADR-001-AUTH-DATABASE.md) for the authentication/database provider evaluation.
+Read [SECURITY.md](./SECURITY.md) for vulnerability reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) for development guidelines, [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the proposed technical direction, and [docs/PRODUCT_ROADMAP.md](./docs/PRODUCT_ROADMAP.md) for planned release phases, and [docs/SHARED_EXPERIENCE_SPEC.md](./docs/SHARED_EXPERIENCE_SPEC.md) for the planned Friends, Shared Events, and Shared Expenses module, [docs/LIFEHUB_PAY_SPEC.md](./docs/LIFEHUB_PAY_SPEC.md) for the future payment-request architecture, and [docs/ADR-001-AUTH-DATABASE.md](./docs/ADR-001-AUTH-DATABASE.md) for the authentication/database provider evaluation.
 
 ## Roadmap
 
