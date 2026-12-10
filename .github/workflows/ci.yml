@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck and production build
+    name: Quality checks and production build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
