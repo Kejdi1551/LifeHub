@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CalendarDays, Check, Circle, Clock3, Filter, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { formatDate, isOverdue, isValidDateOnly } from "@/lib/planner-utils";
 
 type Priority = "Low" | "Medium" | "High";
 type Task = { id: string; title: string; dueDate: string; priority: Priority; category: string; done: boolean; createdAt: number };
@@ -36,7 +37,7 @@ export default function PlannerPage() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.every((t) => t && typeof t.id === "string" && typeof t.title === "string" && typeof t.dueDate === "string" && ["Low", "Medium", "High"].includes(t.priority) && typeof t.category === "string" && typeof t.done === "boolean" && typeof t.createdAt === "number")) setTasks(parsed as Task[]);
+        if (Array.isArray(parsed) && parsed.every((t) => t && typeof t.id === "string" && typeof t.title === "string" && isValidDateOnly(t.dueDate) && ["Low", "Medium", "High"].includes(t.priority) && typeof t.category === "string" && typeof t.done === "boolean" && typeof t.createdAt === "number")) setTasks(parsed as Task[]);
       }
     } catch { /* Start with an empty list if local storage is unavailable or invalid. */ }
     setReady(true);
@@ -53,7 +54,7 @@ export default function PlannerPage() {
     .sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate) || b.createdAt - a.createdAt), [tasks, filter, query]);
   const completed = tasks.filter((task) => task.done).length;
   const openTasks = tasks.length - completed;
-  const overdue = tasks.filter((task) => !task.done && task.dueDate < localDate()).length;
+  const overdue = tasks.filter((task) => !task.done && isOverdue(task.dueDate, localDate())).length;
   const progress = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
 
   function resetForm() {
@@ -92,10 +93,10 @@ export default function PlannerPage() {
       <section className="planner-list-panel">
         <div className="planner-toolbar"><div className="planner-filters">{(["All", "Open", "Completed"] as FilterKey[]).map((item) => <button key={item} className={filter === item ? "selected" : ""} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}<span>{item === "All" ? tasks.length : item === "Open" ? openTasks : completed}</span></button>)}</div><label className="planner-search"><Search size={15}/><input aria-label="Find a task" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a task..."/></label></div>
         <div className="planner-task-list">{visibleTasks.length ? visibleTasks.map((task) => {
-          const isOverdue = !task.done && task.dueDate < localDate();
+          const taskIsOverdue = !task.done && isOverdue(task.dueDate, localDate());
           return <article className={`planner-task ${task.done ? "is-done" : ""}`} key={task.id}>
             <button className="planner-check" aria-label={task.done ? "Mark as open" : "Complete task"} onClick={() => toggleTask(task.id)}>{task.done ? <Check size={14}/> : <Circle size={17}/>}</button>
-            <div className="planner-task-main"><strong>{task.title}</strong><div><span>{task.category}</span><span className={`priority priority-${task.priority.toLowerCase()}`}>{task.priority} priority</span><span className={`planner-due ${isOverdue ? "is-overdue" : ""}`}><Clock3 size={12}/>{isOverdue ? "Overdue · " : ""}{formatDate(task.dueDate)}</span></div></div>
+            <div className="planner-task-main"><strong>{task.title}</strong><div><span>{task.category}</span><span className={`priority priority-${task.priority.toLowerCase()}`}>{task.priority} priority</span><span className={`planner-due ${taskIsOverdue ? "is-overdue" : ""}`}><Clock3 size={12}/>{taskIsOverdue ? "Overdue · " : ""}{formatDate(task.dueDate)}</span></div></div>
             <button className="planner-action" aria-label={`Edit ${task.title}`} onClick={() => openEditForm(task)}><Pencil size={14}/></button>
             <button className="planner-delete" aria-label={`Delete ${task.title}`} onClick={() => deleteTask(task.id)}><Trash2 size={15}/></button>
           </article>;
