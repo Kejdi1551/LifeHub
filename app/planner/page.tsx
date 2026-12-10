@@ -47,7 +47,10 @@ export default function PlannerPage() {
   useEffect(() => {
     if (!showForm) return;
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") resetForm();
+      if (event.key === "Escape") {
+        setTitle(""); setDueDate(localDate()); setPriority("Medium"); setCategory("Personal");
+        setEditingId(null); setShowForm(false);
+      }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
