@@ -142,8 +142,10 @@ export default function PlannerPage() {
   const selectedDateTasks = calendarTasks.filter((task) => task.dueDate === selectedDate);
   const calendarHeading = calendarView === "Day"
     ? formatDate(calendarAnchor)
-    : new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric", timeZone: "UTC" })
-      .format(new Date(calendarAnchor + "T12:00:00.000Z"));
+    : calendarView === "Week"
+      ? `${formatDate(calendarDates[0])} – ${formatDate(calendarDates[6])}`
+      : new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric", timeZone: "UTC" })
+        .format(new Date(calendarAnchor + "T12:00:00.000Z"));
 
   const completed = tasks.filter((task) => task.done).length;
   const openTasks = tasks.length - completed;
@@ -266,7 +268,7 @@ export default function PlannerPage() {
           <div className="planner-calendar-grid">
             {calendarDates.map((date) => {
               const dayTasks = calendarTasks.filter((task) => task.dueDate === date);
-              const inCurrentMonth = date.slice(0, 7) === calendarAnchor.slice(0, 7);
+              const inCurrentMonth = calendarView !== "Month" || date.slice(0, 7) === calendarAnchor.slice(0, 7);
               return <article key={date} className={`planner-calendar-cell ${inCurrentMonth ? "" : "outside-month"} ${date === today ? "is-today" : ""} ${date === selectedDate ? "is-selected" : ""}`}>
                 <button type="button" className="planner-calendar-date" aria-pressed={date === selectedDate} onClick={() => {setSelectedDate(date); setCalendarAnchor(date);}}>
                   <span>{Number(date.slice(8, 10))}</span>{date === today && <i>Today</i>}
