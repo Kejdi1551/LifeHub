@@ -58,6 +58,17 @@ create trigger on_auth_user_created_profile
 after insert on auth.users
 for each row execute function public.handle_new_user_profile();
 
+-- Backfill accounts that existed before this migration was applied.
+insert into public.profiles (id, display_name)
+select
+  users.id,
+  left(coalesce(nullif(trim(users.raw_user_meta_data ->> 'display_name'), ''), split_part(coalesce(users.email, ''), '@', 1), ''), 60)
+from auth.users as users
+on conflict (id) do nothing;
+
+revoke all on function public.handle_new_user_profile() from public, anon, authenticated;
+revoke all on function public.set_profile_updated_at() from public, anon, authenticated;
+
 alter table public.profiles enable row level security;
 
 create policy "Users can read their own profile"
