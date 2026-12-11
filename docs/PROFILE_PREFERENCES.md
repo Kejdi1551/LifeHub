@@ -17,7 +17,7 @@ The preference helper validates values and falls back to English and USD. Curren
 3. Paste and run `supabase/migrations/202612110001_profiles.sql`.
 4. Confirm that `public.profiles` exists and that Row Level Security is enabled.
 
-The migration creates one profile automatically when a new Supabase Auth user is inserted. Existing accounts created before this migration will not receive a profile automatically; a separate, reviewed backfill is required before profile UI is enabled.
+The migration creates one profile automatically when a new Supabase Auth user is inserted. It also backfills accounts that already existed when the migration is applied, using the display name from Auth metadata or the email prefix. The settings page remains read-only until the migration is present.
 
 ## Security model
 
@@ -29,4 +29,4 @@ The migration creates one profile automatically when a new Supabase Auth user is
 
 ## Current limitations
 
-This migration is a database foundation, not a finished onboarding or translation system. It does not migrate Planner, Finance, Shopping, Habits, or Family records to the cloud. It does not convert transaction currencies. The UI must be added after the migration is applied and existing accounts have been safely backfilled.
+This migration and the account settings page provide the initial profile-preferences foundation. Applying the migration is still a manual Supabase step. The selected locale is stored but full interface translation is a later integration. The default currency is stored, but existing Finance records are not converted and module-wide currency formatting is not yet connected. Planner, Finance, Shopping, Habits, and Family records remain local to the browser.
