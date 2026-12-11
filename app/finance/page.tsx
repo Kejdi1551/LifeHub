@@ -59,8 +59,7 @@ export default function FinancePage() {
   }
   function exportCsv() {
     const rows = [["Date","Type","Category","Note",`Amount (${defaultCurrency})`], ...recent.map((r) => [r.date,r.type,r.category,r.note,(r.amountMinor/100).toFixed(2)])];
-    const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"','""') + '"').join(",")).join("\r
-");
+    const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"','""') + '"').join(",")).join("\\r\\n");
     const url = URL.createObjectURL(new Blob(["\uFEFF"+csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a"); link.href=url; link.download="lifehub-finance-"+month+".csv"; link.click(); URL.revokeObjectURL(url);
   }
