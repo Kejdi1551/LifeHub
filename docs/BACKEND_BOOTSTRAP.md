@@ -26,7 +26,7 @@
 ## Important boundaries
 
 - Authentication is not yet a complete production identity platform. It needs end-to-end testing with the actual Supabase project, email delivery checks, rate-limit review, and account lifecycle QA.
-- User profile persistence is not yet implemented.
+- A private `public.profiles` migration now defines per-user display name, locale, and default currency with RLS. Apply `supabase/migrations/202612110001_profiles.sql` in the Supabase SQL Editor before using profile features.
 - Existing Planner, Finance, Shopping, Habits, and Family data remain browser-local. There is no cloud sync or database-backed ownership yet.
 - The PostgreSQL schema proposal is not an applied migration. No production tables or RLS policies have been deployed.
 - Do not silently upload local browser data on first login.
@@ -35,7 +35,8 @@
 
 ### Phase 1 — Identity hardening
 - Verify sign-up, confirmation, sign-in, session refresh, sign-out, reset, and expired-link behavior against the real project.
-- Add profile creation and account settings.
+- Apply the profile migration and verify self-only RLS behavior with two accounts.
+- Build profile settings and onboarding for locale and default currency.
 - Add abuse controls, rate-limit review, and safe account deletion/export workflows.
 
 ### Phase 2 — Database and isolation
