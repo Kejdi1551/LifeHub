@@ -110,7 +110,7 @@ export default function FamilyPage() {
         </section>
       </div>
       <section className="family-panel family-people"><div className="family-panel-title"><div><span className="family-icon people"><Users size={17}/></span><div><h2>{t("family.household")}</h2><p>{t("family.householdSubtitle")}</p></div></div><span className="family-count">4 {t("family.seats")}</span></div><div className="family-people-grid">{people.map(p=><div className="family-person" key={p.id}><span>{p.initials}</span><div><b>{p.name}</b><small>{p.role==="Parent"?t("family.parent"):t("family.member")}</small></div></div>)}</div><p className="family-note">{t("family.note")}</p></section>
-      <footer className="family-footer"><span>LifeHub Family</span><span><CalendarDays size={13}/> Made for everyday life, together.</span></footer>
+      <footer className="family-footer"><span>LifeHub Family</span><span><CalendarDays size={13}/> {t("family.footer")}</span></footer>
     </div>
   </main>;
 }
