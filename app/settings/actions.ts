@@ -17,11 +17,13 @@ export async function saveProfilePreferences(formData: FormData) {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) redirect("/login?error=session-expired");
 
-  const { error } = await supabase
+  const { data: updatedProfile, error } = await supabase
     .from("profiles")
     .update({ display_name: displayName, locale, default_currency: defaultCurrency })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
 
-  if (error) redirect("/settings?error=save-failed");
+  if (error || !updatedProfile) redirect("/settings?error=save-failed");
   redirect("/settings?message=saved");
 }
