@@ -87,6 +87,19 @@ This checklist complements the automated CI workflow. It is intended for a real 
 - [ ] Verify malformed, duplicate, unknown-member, and oversized local preview records are rejected, skipped, or capped.
 - [ ] Confirm the page clearly labels all data as a local preview and does not imply real account invitations or cross-device sync.
 
+## Localization and profile preferences
+
+- [ ] In Settings, save each supported language: English, Polish, German, Spanish, French, and Italian.
+- [ ] After saving, confirm the dashboard navigation, overview cards, and account Settings labels use the selected language.
+- [ ] Open Planner and verify its filters, calendar modes, weekday names, dates, task form, priorities, and category labels use the selected language.
+- [ ] Open Shopping and verify tabs, category labels, empty states, item form, confirmation dialogs, and CSV headings use the selected language.
+- [ ] Open Habits and verify weekday labels, selected-day date formatting, summaries, streak labels, and habit form use the selected language.
+- [ ] Open Family and verify chores, due-date labels, shopping list, household roles, and preview disclaimer use the selected language.
+- [ ] Switch languages and confirm saved task categories, priorities, shopping categories, habit schedules, and Family preview values remain valid and unchanged.
+- [ ] Refresh the app and sign in again; confirm the saved language and currency preferences are loaded from the profile.
+- [ ] Change the default currency and confirm amount formatting changes without implying that existing numeric amounts have been converted at an exchange rate.
+- [ ] Check the six locales at desktop and mobile widths for clipped labels, overflow, and broken layouts.
+
 ## Known prototype limitations
 
 - Planner, Finance, Shopping, Habits, and Family preview data are local to one browser profile; they are not backed up to a server or synchronized across devices.
