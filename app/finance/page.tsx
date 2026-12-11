@@ -11,7 +11,8 @@ const today = () => { const d = new Date(); return [d.getFullYear(), String(d.ge
 const monthDate = (month: string, locale: string) => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(month + "-15T12:00:00Z"));
 
 export default function FinancePage() {
-  const { locale, defaultCurrency, formatMoney, t } = useProfilePreferences();\n  const monthLabel = (value: string) => monthDate(value, locale);
+  const { locale, defaultCurrency, formatMoney, t } = useProfilePreferences();
+  const monthLabel = (value: string) => monthDate(value, locale);
   const [records, setRecords] = useState<FinanceRecord[]>([]);
   const [budget, setBudget] = useState(0);
   const [month, setMonth] = useState(today().slice(0,7));
@@ -58,7 +59,8 @@ export default function FinancePage() {
   }
   function exportCsv() {
     const rows = [["Date","Type","Category","Note",`Amount (${defaultCurrency})`], ...recent.map((r) => [r.date,r.type,r.category,r.note,(r.amountMinor/100).toFixed(2)])];
-    const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"','""') + '"').join(",")).join("\r\n");
+    const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"','""') + '"').join(",")).join("\r
+");
     const url = URL.createObjectURL(new Blob(["\uFEFF"+csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a"); link.href=url; link.download="lifehub-finance-"+month+".csv"; link.click(); URL.revokeObjectURL(url);
   }
