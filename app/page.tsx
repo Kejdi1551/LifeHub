@@ -8,6 +8,7 @@ import { sanitizeShoppingItems, SHOPPING_STORAGE_KEY } from "@/lib/shopping-util
 import { HABITS_STORAGE_KEY, sanitizeHabits, summarizeHabits, shiftHabitDate } from "@/lib/habits-utils.mjs";
 import { FINANCE_BUDGET_KEY, FINANCE_STORAGE_KEY, sanitizeFinanceRecords, sanitizeMonthlyBudget, summarizeFinance } from "@/lib/finance-utils.mjs";
 import { buildOverviewActivity } from "@/lib/overview-utils.mjs";
+import { useProfilePreferences } from "@/components/profile-preferences-provider";
 import {
   Activity, ArrowUpRight, Bell, CalendarDays, Check,
   CheckCircle2, ChevronDown, CircleHelp, Command, LayoutDashboard,
@@ -21,7 +22,6 @@ type Habit = { id: string; name: string; color: string; days: number[]; checkIns
 type FinanceRecord = { id: string; type: "income" | "expense"; amountMinor: number; category: string; note: string; date: string; createdAt: number };
 
 const PLANNER_STORAGE_KEY = "lifehub.planner.v1";
-const financeMoney = (minor: number) => new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 2 }).format(minor / 100);
 function localDate() {
   const date = new Date();
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
@@ -36,7 +36,7 @@ const navItems = [
   { label: "Habits", icon: Activity },
 ];
 
-export default function Home() {
+export default function Home() {\n  const { formatMoney } = useProfilePreferences();
   const [active, setActive] = useState("Overview");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([]);
@@ -242,7 +242,7 @@ export default function Home() {
 
           <div className="section-heading"><div><h3>Your overview</h3><p>A clear view of what matters right now.</p></div><button className="text-button" type="button" disabled title="Date range selection is coming soon">Last 7 days <ChevronDown size={14} /></button></div>
           <div className="stats-grid">
-            <article className="stat-card"><div className="stat-top"><span>Monthly spending</span><span className="stat-icon green"><Wallet size={17} /></span></div><div className="stat-value">{financeMoney(financeSummary.expenseMinor)}</div><div className="stat-foot"><span className="trend neutral">{financeSummary.transactionCount} transactions</span><span>{monthlyBudget ? `${budgetPercent}% of budget` : "No budget set"}</span></div><div className="budget-track"><i style={{width: `${budgetPercent}%`}} /></div><div className="stat-caption">{monthlyBudget ? `${financeMoney(Math.max(0, monthlyBudget-financeSummary.expenseMinor))} budget remaining` : `${financeMoney(financeSummary.incomeMinor)} income recorded`} <span>·</span> <button className="view-all" onClick={() => window.location.assign("/finance")}>Open finance <ArrowUpRight size={14}/></button></div></article>
+            <article className="stat-card"><div className="stat-top"><span>Monthly spending</span><span className="stat-icon green"><Wallet size={17} /></span></div><div className="stat-value">{formatMoney(financeSummary.expenseMinor)}</div><div className="stat-foot"><span className="trend neutral">{financeSummary.transactionCount} transactions</span><span>{monthlyBudget ? `${budgetPercent}% of budget` : "No budget set"}</span></div><div className="budget-track"><i style={{width: `${budgetPercent}%`}} /></div><div className="stat-caption">{monthlyBudget ? `${formatMoney(Math.max(0, monthlyBudget-financeSummary.expenseMinor))} budget remaining` : `${formatMoney(financeSummary.incomeMinor)} income recorded`} <span>·</span> <button className="view-all" onClick={() => window.location.assign("/finance")}>Open finance <ArrowUpRight size={14}/></button></div></article>
             <article className="stat-card"><div className="stat-top"><span>Tasks completed</span><span className="stat-icon purple"><CheckCircle2 size={17} /></span></div><div className="stat-value">{completed}<span className="stat-unit">/{todayTasks.length}</span></div><div className="stat-foot"><span className="trend positive"><ArrowUpRight size={13} /> {progress}%</span><span>of today’s tasks</span></div><div className="mini-bars" aria-label="Completed tasks over the last seven days">{taskBars.map((count, index) => <i key={index} title={count + " completed"} style={{ height: Math.max(3, count / maxTaskBar * 19) + "px", opacity: count ? 1 : 0.3 }} />)}</div><div className="stat-caption">Keep your momentum going.</div></article>
             <article className="stat-card"><div className="stat-top"><span>Shopping list</span><span className="stat-icon orange"><ShoppingBag size={17} /></span></div><div className="stat-value">{shoppingItems.filter(item => !item.purchased).length}<span className="stat-unit"> items</span></div><div className="stat-foot"><span className="trend neutral">{shoppingItems.filter(item => item.purchased).length} purchased</span></div><div className="shopping-preview">{shoppingItems.filter(item => !item.purchased).slice(0,2).map(item => <span key={item.id}>{item.name}</span>)}{shoppingItems.filter(item => !item.purchased).length > 2 && <span>+{shoppingItems.filter(item => !item.purchased).length - 2} more</span>}{!shoppingItems.length && <span>Your list is empty</span>}</div><div className="stat-caption"><button className="view-all" onClick={() => window.location.assign("/shopping")}>Open shopping list <ArrowUpRight size={14}/></button></div></article>
           </div>
