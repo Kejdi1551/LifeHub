@@ -221,7 +221,7 @@ export default function Home() {
         </nav>
         <div className="sidebar-bottom">
           <div className="upgrade-card"><div className="upgrade-icon"><Sparkles size={16} /></div><b>Make room for more</b><p>Unlock deeper insights and smarter workflows with LifeHub Plus.</p><button onClick={() => alert("Premium plans will be available in a future release.")}>Explore plans <ArrowUpRight size={14} /></button></div>
-          <button className="nav-item muted" type="button" disabled title="Settings are not available in this preview"><Settings2 size={18} /><span>Settings</span></button>
+          <button className="nav-item muted" type="button" onClick={() => { setMobileNav(false); window.location.assign("/settings"); }}><Settings2 size={18} /><span>Settings</span></button>
           <button className="nav-item muted" type="button" disabled title="Help is not available in this preview"><CircleHelp size={18} /><span>Help & support</span></button>
           <form action={signOut} className="profile-row"><div className="profile-avatar">K</div><div className="profile-copy"><b>Your account</b><small>Personal workspace</small></div><button className="profile-signout" type="submit">Sign out</button></form>
         </div>
