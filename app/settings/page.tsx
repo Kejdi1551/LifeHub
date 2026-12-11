@@ -22,7 +22,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     .eq("id", user.id)
     .maybeSingle();
 
-  const migrationMissing = Boolean(error);
+  const migrationMissing = error?.code === "42P01";
+  const profileLoadFailed = Boolean(error) && !migrationMissing;
+  const settingsUnavailable = migrationMissing || profileLoadFailed;
   const displayName = profile?.display_name ?? String(user.user_metadata?.display_name ?? user.email?.split("@")[0] ?? "");
   const locale = profile?.locale ?? "en";
   const defaultCurrency = profile?.default_currency ?? "USD";
@@ -44,21 +46,22 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         {params.error === "save-failed" && <AuthNotice kind="error">We couldn't save your changes. Please try again.</AuthNotice>}
         {params.error === "invalid-input" && <AuthNotice kind="error">Some settings were invalid. Please review the fields.</AuthNotice>}
         {migrationMissing && <AuthNotice kind="error">Profile storage is not ready yet. Apply the LifeHub profiles migration in Supabase before saving these settings.</AuthNotice>}
+        {profileLoadFailed && <AuthNotice kind="error">We couldn't load your profile preferences. Please refresh the page or try again later.</AuthNotice>}
 
         <section className="settings-card">
           <div className="settings-card-heading"><div><h2>Personal profile</h2><p>Your name and regional preferences.</p></div><span className="settings-avatar">{displayName.trim().charAt(0).toUpperCase() || "L"}</span></div>
           <form action={saveProfilePreferences} className="settings-form">
             <label htmlFor="settings-display-name">Display name</label>
-            <input id="settings-display-name" name="displayName" type="text" defaultValue={displayName} maxLength={60} autoComplete="name" disabled={migrationMissing} />
+            <input id="settings-display-name" name="displayName" type="text" defaultValue={displayName} maxLength={60} autoComplete="name" disabled={settingsUnavailable} />
             <label htmlFor="settings-locale">Language</label>
-            <select id="settings-locale" name="locale" defaultValue={locale} disabled={migrationMissing}>
+            <select id="settings-locale" name="locale" defaultValue={locale} disabled={settingsUnavailable}>
               {SUPPORTED_LOCALES.map((value) => <option key={value} value={value}>{localeLabels[value]}</option>)}
             </select>
             <label htmlFor="settings-currency">Default currency</label>
-            <select id="settings-currency" name="defaultCurrency" defaultValue={defaultCurrency} disabled={migrationMissing}>
+            <select id="settings-currency" name="defaultCurrency" defaultValue={defaultCurrency} disabled={settingsUnavailable}>
               {SUPPORTED_CURRENCIES.map((value) => <option key={value} value={value}>{value}</option>)}
             </select>
-            <button type="submit" className="settings-save" disabled={migrationMissing}>Save preferences</button>
+            <button type="submit" className="settings-save" disabled={settingsUnavailable}>Save preferences</button>
           </form>
           <p className="settings-note">These preferences are saved to your LifeHub account. Language and currency conversion will be applied across modules in a later integration step.</p>
         </section>
