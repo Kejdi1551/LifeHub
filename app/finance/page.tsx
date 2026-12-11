@@ -10,7 +10,8 @@ type FinanceRecord = { id: string; type: "income" | "expense"; amountMinor: numb
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
 const monthDate = (month: string, locale: string) => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(month + "-15T12:00:00Z"));
 
-export default function FinancePage() {\n  const { locale, defaultCurrency, formatMoney, t } = useProfilePreferences();\n  const monthLabel = (value: string) => monthDate(value, locale);
+export default function FinancePage() {
+  const { locale, defaultCurrency, formatMoney, t } = useProfilePreferences();\n  const monthLabel = (value: string) => monthDate(value, locale);
   const [records, setRecords] = useState<FinanceRecord[]>([]);
   const [budget, setBudget] = useState(0);
   const [month, setMonth] = useState(today().slice(0,7));
