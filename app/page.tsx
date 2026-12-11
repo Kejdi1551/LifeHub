@@ -36,7 +36,8 @@ const navItems = [
   { label: "Habits", icon: Activity },
 ];
 
-export default function Home() {\n  const { formatMoney } = useProfilePreferences();
+export default function Home() {
+  const { formatMoney } = useProfilePreferences();
   const [active, setActive] = useState("Overview");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>([]);
